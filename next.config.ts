@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
 
 const isGitHubPages = process.env.GITHUB_PAGES === "true";
+const isStaticExport = isGitHubPages || process.env.STATIC_EXPORT === "true";
 const basePath =
   process.env.NEXT_PUBLIC_BASE_PATH || (isGitHubPages ? "/T-u" : "");
 
 const nextConfig: NextConfig = {
-  ...(isGitHubPages ? { output: "export" as const } : {}),
+  ...(isStaticExport ? { output: "export" as const } : {}),
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
@@ -13,7 +14,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  trailingSlash: isGitHubPages,
+  trailingSlash: isStaticExport,
 };
 
 export default nextConfig;
