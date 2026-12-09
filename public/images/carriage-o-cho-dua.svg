@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-label="Toa VIP Ô Chợ Dừa - Tân cổ điển Hà Nội mùa thu">
+  <rect width="960" height="720" fill="#211915"/>
+  <rect x="32" y="32" width="896" height="656" fill="#2A1F1B" stroke="#C59B5F" stroke-width="2"/>
+  <rect x="46" y="46" width="868" height="628" fill="none" stroke="#C59B5F" stroke-width="0.75" opacity="0.5"/>
+  <!-- Neoclassical gilded salon paneling -->
+  <g transform="translate(88, 92)">
+    <rect width="784" height="390" rx="12" fill="#6B1D1D" stroke="#C59B5F" stroke-width="1.5"/>
+    <!-- Gilded arches & autumn golden light -->
+    <path d="M120 356 V148 A112 112 0 0 1 344 148 V356" fill="none" stroke="#C59B5F" stroke-width="2.5"/>
+    <path d="M440 356 V148 A112 112 0 0 1 664 148 V356" fill="none" stroke="#C59B5F" stroke-width="2.5"/>
+    <circle cx="392" cy="195" r="78" fill="#C59B5F" opacity="0.22"/>
+    <circle cx="392" cy="195" r="50" fill="none" stroke="#C59B5F" stroke-width="2"/>
+    <text x="392" y="203" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="4" fill="#F9F6F0">VIP</text>
+    <!-- Autumn leaf brass accents -->
+    <path d="M232 230 Q262 200 286 230 Q262 260 232 230 Z" fill="#C59B5F" opacity="0.8"/>
+    <path d="M498 230 Q528 200 552 230 Q528 260 498 230 Z" fill="#C59B5F" opacity="0.8"/>
+  </g>
+  <text x="88" y="550" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#C59B5F">TOA 04 · TOA VIP DUY NHẤT · 44 GHẾ RỘNG RÃI NHẤT</text>
+  <text x="88" y="600" font-family="Georgia, serif" font-size="40" font-weight="700" fill="#F9F6F0">Ô Chợ Dừa</text>
+  <text x="88" y="638" font-family="system-ui, sans-serif" font-size="18" fill="#EFE9DD" opacity="0.88">Tân cổ điển · Xuyên suốt chủ đề Hà Nội mùa thu</text>
+</svg>

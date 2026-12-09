@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-label="Toa Ô Cầu Dền - Hà Nội thời bao cấp">
+  <rect width="960" height="720" fill="#EFE9DD"/>
+  <rect x="32" y="32" width="896" height="656" fill="#F9F6F0" stroke="#C59B5F" stroke-width="1.5"/>
+  <!-- Arch window inspired by Old Quarter subsidy era -->
+  <rect x="88" y="92" width="784" height="390" rx="12" fill="#E6DEC8" stroke="#C59B5F" stroke-opacity="0.5"/>
+  <!-- Wooden louvered shutters -->
+  <g fill="#2E4A3B" opacity="0.88">
+    <rect x="112" y="116" width="136" height="342" rx="4"/>
+    <rect x="712" y="116" width="136" height="342" rx="4"/>
+  </g>
+  <g stroke="#C59B5F" stroke-width="1.5" opacity="0.55">
+    <line x1="126" y1="150" x2="234" y2="150"/><line x1="126" y1="184" x2="234" y2="184"/>
+    <line x1="126" y1="218" x2="234" y2="218"/><line x1="126" y1="252" x2="234" y2="252"/>
+    <line x1="126" y1="286" x2="234" y2="286"/><line x1="126" y1="320" x2="234" y2="320"/>
+    <line x1="126" y1="354" x2="234" y2="354"/><line x1="126" y1="388" x2="234" y2="388"/>
+    <line x1="726" y1="150" x2="834" y2="150"/><line x1="726" y1="184" x2="834" y2="184"/>
+    <line x1="726" y1="218" x2="834" y2="218"/><line x1="726" y1="252" x2="834" y2="252"/>
+    <line x1="726" y1="286" x2="834" y2="286"/><line x1="726" y1="320" x2="834" y2="320"/>
+    <line x1="726" y1="354" x2="834" y2="354"/><line x1="726" y1="388" x2="834" y2="388"/>
+  </g>
+  <!-- Center West Lake horizon & tiled roof silhouette -->
+  <rect x="272" y="116" width="416" height="342" rx="6" fill="#F9F6F0" stroke="#6B1D1D" stroke-opacity="0.35"/>
+  <circle cx="560" cy="210" r="46" fill="#C59B5F" opacity="0.28"/>
+  <path d="M272 340 L370 280 L452 340 L548 264 L688 340 L688 458 L272 458 Z" fill="#6B1D1D" opacity="0.16"/>
+  <path d="M272 380 Q410 356 540 380 T688 372 L688 458 L272 458 Z" fill="#2E4A3B" opacity="0.22"/>
+  <!-- Typographic footer plate -->
+  <text x="88" y="550" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#6B1D1D">TOA 01 · 64 GHẾ · HÀ NỘI THỜI BAO CẤP</text>
+  <text x="88" y="600" font-family="Georgia, serif" font-size="40" font-weight="700" fill="#1F1D1A">Ô Cầu Dền</text>
+  <text x="88" y="638" font-family="system-ui, sans-serif" font-size="18" fill="#5C564E">Ngõ nhỏ, phố nhỏ · Hồ Tây lộng gió</text>
+</svg>

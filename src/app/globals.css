@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #f9f6f0;
+  --bg-sand: #efe9dd;
+  --lacquer: #6b1d1d;
+  --lacquer-dark: #521414;
+  --brass: #c59b5f;
+  --jade: #2e4a3b;
+  --ink: #1f1d1a;
+  --muted-earth: #5c564e;
+}
+
+@theme inline {
+  --color-ivory: #f9f6f0;
+  --color-sand: #efe9dd;
+  --color-lacquer: #6b1d1d;
+  --color-lacquer-dark: #521414;
+  --color-brass: #c59b5f;
+  --color-jade: #2e4a3b;
+  --color-ink: #1f1d1a;
+  --color-earth: #5c564e;
+  --font-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-ivory);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Editorial hairline divider inspired by Indochine brass framing */
+.heritage-rule {
+  border-color: rgb(197 155 95 / 0.3);
+}
+
+/* Restrained GPU-only micro-interactions (~140ms) */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-press {
+    transition:
+      transform 140ms ease-out,
+      opacity 140ms ease-out,
+      background-color 140ms ease-out,
+      border-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+
+  .motion-press:active {
+    transform: scale(0.985);
+  }
+
+  .motion-card {
+    transition:
+      transform 140ms ease-out,
+      border-color 140ms ease-out,
+      box-shadow 140ms ease-out;
+  }
+
+  .motion-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Accessible native <details> accordion styling & progressive animation */
+.policy-accordion details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.policy-accordion details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.policy-accordion details > summary .policy-chevron {
+  transform: rotate(0deg);
+}
+
+.policy-accordion details[open] > summary .policy-chevron {
+  transform: rotate(90deg);
+}
+
+.policy-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.policy-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .policy-accordion details > summary .policy-chevron {
+    transition: transform 180ms ease-out;
+  }
+
+  .policy-accordion details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 240ms;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}

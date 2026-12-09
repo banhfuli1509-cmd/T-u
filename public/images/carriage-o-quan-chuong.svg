@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-label="Toa Ô Quan Chưởng - Kiến trúc Đông Dương và ẩm thực">
+  <rect width="960" height="720" fill="#EFE9DD"/>
+  <rect x="32" y="32" width="896" height="656" fill="#F9F6F0" stroke="#C59B5F" stroke-width="1.5"/>
+  <!-- Indochine triple arch motif (inspired by O Quan Chuong gate) -->
+  <g transform="translate(88, 92)">
+    <rect width="784" height="390" rx="12" fill="#E9DFCE" stroke="#C59B5F" stroke-opacity="0.5"/>
+    <!-- Left arch -->
+    <path d="M84 360 V220 A68 68 0 0 1 220 220 V360 Z" fill="#6B1D1D" opacity="0.86"/>
+    <!-- Center main arch -->
+    <path d="M276 360 V180 A116 116 0 0 1 508 180 V360 Z" fill="#2E4A3B" opacity="0.9"/>
+    <path d="M300 360 V188 A92 92 0 0 1 484 188 V360 Z" fill="#F9F6F0" opacity="0.92"/>
+    <!-- Right arch -->
+    <path d="M564 360 V220 A68 68 0 0 1 700 220 V360 Z" fill="#6B1D1D" opacity="0.86"/>
+    <!-- Decorative brass cornice -->
+    <line x1="60" y1="84" x2="724" y2="84" stroke="#C59B5F" stroke-width="3"/>
+    <line x1="60" y1="96" x2="724" y2="96" stroke="#6B1D1D" stroke-width="1.5" opacity="0.5"/>
+    <!-- Ceramic bowl motif in center -->
+    <path d="M336 272 Q392 332 448 272 Z" fill="#6B1D1D" opacity="0.8"/>
+    <path d="M366 232 Q376 212 366 196 M392 228 Q402 206 392 188 M418 232 Q428 212 418 196" fill="none" stroke="#C59B5F" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="88" y="550" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#6B1D1D">TOA 02 · 65 GHẾ · KIẾN TRÚC ĐÔNG DƯƠNG &amp; ẨM THỰC</text>
+  <text x="88" y="600" font-family="Georgia, serif" font-size="40" font-weight="700" fill="#1F1D1A">Ô Quan Chưởng</text>
+  <text x="88" y="638" font-family="system-ui, sans-serif" font-size="18" fill="#5C564E">Bia kèm lạc · Phở Hà Nội</text>
+</svg>

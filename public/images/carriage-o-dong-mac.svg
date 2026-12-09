@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-label="Toa Ô Đống Mác - Khu tập thể cũ và nghệ thuật dân gian">
+  <rect width="960" height="720" fill="#EFE9DD"/>
+  <rect x="32" y="32" width="896" height="656" fill="#F9F6F0" stroke="#C59B5F" stroke-width="1.5"/>
+  <!-- Old collective housing (khu tap the) grid & folk art woodblock motif -->
+  <g transform="translate(88, 92)">
+    <rect width="784" height="390" rx="12" fill="#EAE2D2" stroke="#C59B5F" stroke-opacity="0.5"/>
+    <!-- Architectural balcony grid -->
+    <g stroke="#5C564E" stroke-width="2" fill="#F9F6F0">
+      <rect x="64" y="48" width="150" height="132" rx="4"/>
+      <rect x="234" y="48" width="150" height="132" rx="4"/>
+      <rect x="404" y="48" width="150" height="132" rx="4"/>
+      <rect x="574" y="48" width="146" height="132" rx="4"/>
+      <rect x="64" y="204" width="150" height="138" rx="4"/>
+      <rect x="234" y="204" width="150" height="138" rx="4"/>
+      <rect x="404" y="204" width="150" height="138" rx="4"/>
+      <rect x="574" y="204" width="146" height="138" rx="4"/>
+    </g>
+    <!-- Folk woodblock red & jade squares inside selected bays -->
+    <rect x="82" y="66" width="114" height="96" rx="3" fill="#6B1D1D" opacity="0.85"/>
+    <rect x="422" y="66" width="114" height="96" rx="3" fill="#2E4A3B" opacity="0.85"/>
+    <rect x="252" y="222" width="114" height="102" rx="3" fill="#C59B5F" opacity="0.55"/>
+    <rect x="592" y="222" width="110" height="102" rx="3" fill="#6B1D1D" opacity="0.75"/>
+    <!-- Balcony railing lines -->
+    <line x1="64" y1="152" x2="720" y2="152" stroke="#1F1D1A" stroke-width="2" opacity="0.35"/>
+    <line x1="64" y1="312" x2="720" y2="312" stroke="#1F1D1A" stroke-width="2" opacity="0.35"/>
+  </g>
+  <text x="88" y="550" font-family="Georgia, serif" font-size="15" letter-spacing="3" fill="#6B1D1D">TOA 05 · 56 GHẾ · KHU TẬP THỂ CŨ &amp; DÂN GIAN</text>
+  <text x="88" y="600" font-family="Georgia, serif" font-size="40" font-weight="700" fill="#1F1D1A">Ô Đống Mác</text>
+  <text x="88" y="638" font-family="system-ui, sans-serif" font-size="18" fill="#5C564E">Nếp sinh hoạt bình dị · Nghệ thuật dân gian</text>
+</svg>
