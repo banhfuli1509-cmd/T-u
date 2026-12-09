@@ -58,8 +58,11 @@ export const HERO_METRICS: HeroMetric[] = [
   },
 ];
 
+export const ASSET_BASE_PATH =
+  process.env.NEXT_PUBLIC_BASE_PATH?.replace(/\/+$/, "") || "";
+
 export const HERO_MEDIA = {
-  src: "/images/hero-hanoi-train.svg",
+  src: `${ASSET_BASE_PATH}/images/hero-hanoi-train.svg`,
   alt: "Minh họa đoàn tàu di sản hai tầng Hà Nội 5 Cửa Ô (The Hanoi Train) băng qua Cầu Long Biên trên hành trình Thăng Long – Kinh Bắc",
   caption:
     "Hành trình di sản Thăng Long – Kinh Bắc · Vận hành bởi Tổng công ty Đường sắt Việt Nam (DSVN) & Công ty Cổ phần BHL",
@@ -97,7 +100,7 @@ export const CARRIAGES: Carriage[] = [
         priceVnd: 650_000,
       },
     ],
-    imageSrc: "/images/carriage-o-cau-den.svg",
+    imageSrc: `${ASSET_BASE_PATH}/images/carriage-o-cau-den.svg`,
     imageAlt:
       "Minh họa nội thất Toa Ô Cầu Dền phong cách Hà Nội thời bao cấp với chủ đề Ngõ nhỏ phố nhỏ và Hồ Tây lộng gió",
     imageCaption: "Toa Ô Cầu Dền · 64 ghế · Phong cách Hà Nội thời bao cấp",
@@ -133,7 +136,7 @@ export const CARRIAGES: Carriage[] = [
         priceVnd: 650_000,
       },
     ],
-    imageSrc: "/images/carriage-o-quan-chuong.svg",
+    imageSrc: `${ASSET_BASE_PATH}/images/carriage-o-quan-chuong.svg`,
     imageAlt:
       "Minh họa nội thất Toa Ô Quan Chưởng phong cách kiến trúc Đông Dương và ẩm thực Hà Nội với chủ đề Bia kèm lạc và Phở Hà Nội",
     imageCaption:
@@ -170,7 +173,7 @@ export const CARRIAGES: Carriage[] = [
         priceVnd: 650_000,
       },
     ],
-    imageSrc: "/images/carriage-o-cau-giay.svg",
+    imageSrc: `${ASSET_BASE_PATH}/images/carriage-o-cau-giay.svg`,
     imageAlt:
       "Minh họa nội thất Toa Ô Cầu Giấy tái hiện những mảnh ghép ký ức Hà Nội qua chủ đề Hà Nội không vội và Cốm làng Vòng",
     imageCaption: "Toa Ô Cầu Giấy · 58 ghế · Mảnh ghép ký ức Hà Nội nhiều thời kỳ",
@@ -208,7 +211,7 @@ export const CARRIAGES: Carriage[] = [
         priceVnd: 750_000,
       },
     ],
-    imageSrc: "/images/carriage-o-cho-dua.svg",
+    imageSrc: `${ASSET_BASE_PATH}/images/carriage-o-cho-dua.svg`,
     imageAlt:
       "Minh họa nội thất Toa VIP Ô Chợ Dừa phong cách Tân cổ điển sang trọng xuyên suốt chủ đề Hà Nội mùa thu với 44 ghế rộng rãi",
     imageCaption:
@@ -242,7 +245,7 @@ export const CARRIAGES: Carriage[] = [
         priceVnd: 650_000,
       },
     ],
-    imageSrc: "/images/carriage-o-dong-mac.svg",
+    imageSrc: `${ASSET_BASE_PATH}/images/carriage-o-dong-mac.svg`,
     imageAlt:
       "Minh họa nội thất Toa Ô Đống Mác mang cảm hứng khu tập thể cũ, sinh hoạt bình dị và nghệ thuật dân gian Hà Nội",
     imageCaption:

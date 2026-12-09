@@ -9,21 +9,21 @@ export function Navbar() {
           {/* Brand Logo */}
           <a
             href="#top"
-            className="group inline-flex min-h-11 flex-col justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+            className="group inline-flex min-h-11 shrink-0 flex-col justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
           >
-            <span className="font-serif text-lg font-bold tracking-tight text-lacquer sm:text-xl">
+            <span className="font-serif text-base font-bold tracking-tight text-lacquer sm:text-xl">
               {SITE_BRAND.englishName}
             </span>
-            <span className="text-[11px] font-medium tracking-[0.16em] text-earth uppercase">
+            <span className="text-[10px] font-medium tracking-[0.14em] text-earth uppercase sm:text-[11px] sm:tracking-[0.16em]">
               {SITE_BRAND.shortTitle}
             </span>
           </a>
 
           {/* Actions (Right on desktop, top-right on mobile) */}
-          <div className="flex items-center gap-2 sm:gap-3 lg:order-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3 lg:order-3">
             <a
               href={OFFICIAL_CHANNELS.hotlineHref}
-              className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-brass/40 bg-sand/70 px-3 py-2 text-xs font-semibold text-ink hover:border-brass hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:px-3.5 sm:text-sm"
+              className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-brass/40 bg-sand/70 px-2.5 py-2 text-xs font-semibold text-ink hover:border-brass hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:px-3.5 sm:text-sm"
               aria-label={`Gọi hotline đặt vé ${OFFICIAL_CHANNELS.hotlineDisplay}`}
             >
               <Phone className="size-4 shrink-0 text-lacquer" aria-hidden="true" />
@@ -32,10 +32,11 @@ export function Navbar() {
 
             <a
               href="#booking"
-              className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-lacquer px-3.5 py-2 text-xs font-semibold text-ivory shadow-xs hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:px-4 sm:text-sm"
+              className="motion-press inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-lacquer px-3 py-2 text-xs font-semibold text-ivory shadow-xs hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:px-4 sm:text-sm"
             >
               <Ticket className="size-4 shrink-0 text-brass" aria-hidden="true" />
-              <span>Đặt vé ngay</span>
+              <span>Đặt vé</span>
+              <span className="hidden sm:inline">ngay</span>
             </a>
           </div>
 

@@ -147,15 +147,15 @@ export function ItinerarySection() {
             Chi tiết 5 chặng trải nghiệm trên hành trình
           </h3>
 
-          <ol className="relative mt-6 space-y-6 before:absolute before:top-4 before:bottom-4 before:left-5 before:w-px before:bg-brass/50 sm:before:left-6">
+          <ol className="relative mt-6 space-y-6 before:absolute before:top-4 before:bottom-4 before:left-4 before:w-px before:bg-brass/50 sm:before:left-6">
             {ITINERARY_STEPS.map((step) => (
               <li
                 key={step.stepNumber}
-                className="relative pl-14 sm:pl-16"
+                className="relative pl-12 sm:pl-16"
               >
                 <span
                   aria-hidden="true"
-                  className="absolute top-1 left-0 inline-flex size-10 items-center justify-center rounded-full border border-brass bg-lacquer font-serif text-base font-bold tabular-nums text-ivory shadow-xs sm:size-12 sm:text-lg"
+                  className="absolute top-1 left-0 inline-flex size-9 items-center justify-center rounded-full border border-brass bg-lacquer font-serif text-sm font-bold tabular-nums text-ivory shadow-xs sm:size-12 sm:text-lg"
                 >
                   0{step.stepNumber}
                 </span>

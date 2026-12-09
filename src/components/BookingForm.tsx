@@ -460,7 +460,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                 <span className="mt-1 block text-xs text-earth">
                   Có mặt trước giờ khởi hành ít nhất 15 – 30 phút
                 </span>
-                <div className="mt-2 grid grid-cols-2 gap-2.5">
+                <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {SCHEDULE_SLOTS.map((slot) => {
                     const checked = tripSlot === slot.id;
                     return (
@@ -1055,54 +1055,54 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
             </div>
 
             <dl className="mt-5 space-y-2.5 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-earth">Ngày khởi hành</dt>
-                <dd className="text-right font-semibold text-ink">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-earth">Ngày khởi hành</dt>
+                <dd className="font-semibold text-ink sm:text-right">
                   {confirmedBooking.departureDateFormatted}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-earth">Khung giờ</dt>
-                <dd className="text-right font-semibold tabular-nums text-ink">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-earth">Khung giờ</dt>
+                <dd className="font-semibold tabular-nums text-ink sm:text-right">
                   {confirmedBooking.tripSlotLabel}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-earth">Toa &amp; Hạng vé</dt>
-                <dd className="text-right font-semibold text-ink">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-earth">Toa &amp; Hạng vé</dt>
+                <dd className="font-semibold text-ink sm:text-right">
                   {confirmedBooking.carriageName} · {confirmedBooking.tierName}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-earth">Hành khách</dt>
-                <dd className="text-right font-semibold tabular-nums text-ink">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-earth">Hành khách</dt>
+                <dd className="font-semibold tabular-nums text-ink sm:text-right">
                   {confirmedBooking.breakdown.totalPassengers} khách (
                   {confirmedBooking.breakdown.totalSeatedPassengers} ghế có vé)
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-earth">Người đặt</dt>
-                <dd className="text-right font-semibold text-ink">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-earth">Người đặt</dt>
+                <dd className="break-words font-semibold text-ink sm:text-right">
                   {confirmedBooking.fullName} · {confirmedBooking.phone}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-earth">Email</dt>
-                <dd className="text-right font-medium text-ink">
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                <dt className="shrink-0 text-earth">Email</dt>
+                <dd className="break-all font-medium text-ink sm:text-right">
                   {confirmedBooking.email}
                 </dd>
               </div>
               {confirmedBooking.note && (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-earth">Ghi chú</dt>
-                  <dd className="max-w-xs text-right text-earth">
+                <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-3">
+                  <dt className="shrink-0 text-earth">Ghi chú</dt>
+                  <dd className="break-words text-earth sm:max-w-xs sm:text-right">
                     {confirmedBooking.note}
                   </dd>
                 </div>
               )}
               <div className="flex items-baseline justify-between gap-3 border-t border-brass/30 pt-3">
                 <dt className="font-semibold text-ink">Tổng tạm tính</dt>
-                <dd className="font-serif text-2xl font-bold tabular-nums text-lacquer">
+                <dd className="shrink-0 font-serif text-2xl font-bold tabular-nums text-lacquer">
                   {formatVnd(confirmedBooking.breakdown.totalVnd)}
                 </dd>
               </div>

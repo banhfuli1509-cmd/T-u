@@ -469,7 +469,7 @@ export function PricingCalculator({
                 </div>
                 <span
                   aria-live="polite"
-                  className="font-serif text-3xl font-bold tabular-nums text-lacquer"
+                  className="shrink-0 font-serif text-2xl font-bold tabular-nums text-lacquer sm:text-3xl"
                 >
                   {formatVnd(breakdown.totalVnd)}
                 </span>
