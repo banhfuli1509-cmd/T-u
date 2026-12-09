@@ -167,12 +167,15 @@ export function PricingCalculator({
                   <span
                     className={
                       tier.isVip
-                        ? "inline-flex items-center gap-1.5 rounded-full bg-ivory/15 px-3 py-1 text-xs font-semibold text-brass"
+                        ? "inline-flex items-center gap-1.5 rounded-full border border-brass/60 bg-ivory/12 px-3 py-1 text-xs font-semibold text-ivory"
                         : "inline-flex items-center rounded-full bg-ivory px-3 py-1 text-xs font-semibold text-jade"
                     }
                   >
                     {tier.isVip && (
-                      <Crown className="size-3.5 shrink-0" aria-hidden="true" />
+                      <Crown
+                        className="size-3.5 shrink-0 text-brass"
+                        aria-hidden="true"
+                      />
                     )}
                     <span>{tier.deckScope}</span>
                   </span>

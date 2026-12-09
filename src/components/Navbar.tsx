@@ -50,7 +50,7 @@ export function Navbar() {
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className="inline-flex min-h-10 items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:text-lacquer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:text-sm"
+                    className="inline-flex min-h-11 items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:text-lacquer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:text-sm"
                   >
                     {item.label}
                   </a>

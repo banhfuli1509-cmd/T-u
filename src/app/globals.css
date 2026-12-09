@@ -152,15 +152,13 @@ body {
     }
   }
 
-  /* Decorative scroll-driven editorial entry reveal (progressive enhancement) */
+  /* Decorative scroll-driven editorial entry reveal (transform-only preserves 100% WCAG contrast at every scroll offset) */
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     @keyframes editorial-scroll-reveal {
       from {
-        opacity: 0.15;
-        transform: translateY(20px) scale(0.985);
+        transform: translateY(18px) scale(0.988);
       }
       to {
-        opacity: 1;
         transform: translateY(0) scale(1);
       }
     }
@@ -168,7 +166,7 @@ body {
     .scroll-reveal {
       animation: editorial-scroll-reveal auto linear backwards;
       animation-timeline: view(block);
-      animation-range: entry 0% entry 85%;
+      animation-range: entry 0% entry 80%;
     }
   }
 }

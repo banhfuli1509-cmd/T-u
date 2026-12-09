@@ -390,7 +390,7 @@ export function BookingForm({
               type="button"
               onClick={() => setSyncNotice(null)}
               aria-label="Đóng thông báo đồng bộ"
-              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-earth hover:bg-ivory hover:text-ink"
+              className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md text-earth hover:bg-ivory hover:text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -1088,7 +1088,7 @@ export function BookingForm({
                   type="submit"
                   value="close"
                   aria-label="Đóng hộp thoại xác nhận"
-                  className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-brass/35 bg-sand/70 text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border border-brass/35 bg-sand/70 text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>

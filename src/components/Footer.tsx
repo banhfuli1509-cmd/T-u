@@ -40,7 +40,7 @@ export function Footer() {
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className="inline-flex min-h-9 items-center text-ivory/80 transition-colors hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+                    className="inline-flex min-h-11 items-center text-ivory/85 transition-colors hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                   >
                     {item.label}
                   </a>
@@ -49,7 +49,7 @@ export function Footer() {
               <li>
                 <a
                   href="#booking"
-                  className="inline-flex min-h-9 items-center font-semibold text-brass transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+                  className="inline-flex min-h-11 items-center font-semibold text-brass transition-colors hover:text-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                 >
                   Đặt vé ngay
                 </a>

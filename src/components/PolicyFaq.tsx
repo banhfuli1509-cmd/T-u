@@ -71,7 +71,7 @@ export function PolicyFaq() {
                     <dt className="text-earth">
                       <span>{rule.windowLabel}</span>
                       {rule.note && (
-                        <span className="block text-xs text-earth/85">
+                        <span className="block text-xs text-earth">
                           {rule.note}
                         </span>
                       )}
@@ -92,7 +92,7 @@ export function PolicyFaq() {
                 type="button"
                 aria-expanded={allExpanded}
                 onClick={handleToggleAll}
-                className="motion-press inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-brass/40 bg-sand/70 px-3.5 py-2 text-xs font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
+                className="motion-press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-brass/40 bg-sand/70 px-3.5 py-2 text-xs font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
               >
                 <ChevronsUpDown
                   className="size-3.5 text-lacquer"
