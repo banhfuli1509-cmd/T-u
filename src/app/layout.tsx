@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, Playfair_Display } from "next/font/google";
 import { SITE_BRAND } from "@/data/trainData";
-import { OG_IMAGE_ABSOLUTE_URL, SEO_COPY, SITE_URL } from "@/lib/seo";
+import {
+  CONFIRMED_SITE_URL,
+  OG_IMAGE_ABSOLUTE_URL,
+  SEO_COPY,
+} from "@/lib/seo";
 import "./globals.css";
 
 const playfairDisplay = Playfair_Display({
@@ -25,37 +29,45 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
+  ...(CONFIRMED_SITE_URL
+    ? {
+        metadataBase: new URL(CONFIRMED_SITE_URL),
+        alternates: {
+          canonical: `${CONFIRMED_SITE_URL}/`,
+        },
+      }
+    : {}),
   title: {
     default: SEO_COPY.titleDefault,
     template: SEO_COPY.titleTemplate,
   },
   description: SEO_COPY.description,
   keywords: [...SEO_COPY.keywords],
-  alternates: {
-    canonical: `${SITE_URL}/`,
-  },
   openGraph: {
     type: "website",
     locale: "vi_VN",
-    url: `${SITE_URL}/`,
+    ...(CONFIRMED_SITE_URL ? { url: `${CONFIRMED_SITE_URL}/` } : {}),
     siteName: `${SITE_BRAND.vietnameseName} (${SITE_BRAND.englishName})`,
     title: SEO_COPY.titleDefault,
     description: SEO_COPY.description,
-    images: [
-      {
-        url: OG_IMAGE_ABSOLUTE_URL,
-        width: 1200,
-        height: 630,
-        alt: `${SITE_BRAND.vietnameseName} — ${SITE_BRAND.eyebrow}`,
-      },
-    ],
+    ...(OG_IMAGE_ABSOLUTE_URL
+      ? {
+          images: [
+            {
+              url: OG_IMAGE_ABSOLUTE_URL,
+              width: 1200,
+              height: 630,
+              alt: `${SITE_BRAND.vietnameseName} — ${SITE_BRAND.eyebrow}`,
+            },
+          ],
+        }
+      : {}),
   },
   twitter: {
-    card: "summary_large_image",
+    card: OG_IMAGE_ABSOLUTE_URL ? "summary_large_image" : "summary",
     title: SEO_COPY.titleDefault,
     description: SEO_COPY.description,
-    images: [OG_IMAGE_ABSOLUTE_URL],
+    ...(OG_IMAGE_ABSOLUTE_URL ? { images: [OG_IMAGE_ABSOLUTE_URL] } : {}),
   },
   robots: {
     index: true,

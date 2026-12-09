@@ -5,7 +5,9 @@ import type { FormEvent } from "react";
 import {
   AlertTriangle,
   Calendar,
+  Check,
   CheckCircle2,
+  Copy,
   Crown,
   Globe,
   Info,
@@ -88,6 +90,7 @@ export function BookingForm({
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const [todayStr, setTodayStr] = useState<string>("");
+  const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
   const [confirmedBooking, setConfirmedBooking] =
     useState<BookingSummary | null>(null);
 
@@ -343,7 +346,31 @@ export function BookingForm({
     if (dialog) {
       dialog.returnValue = "";
     }
+    setCopiedSummary(false);
     setConfirmedBooking(null);
+  };
+
+  const handleCopySummary = async () => {
+    if (!confirmedBooking || typeof navigator === "undefined" || !navigator.clipboard) {
+      return;
+    }
+    const text = [
+      `YÊU CẦU TƯ VẤN / ĐẶT VÉ TÀU DI SẢN HÀ NỘI 5 CỬA Ô (${confirmedBooking.bookingCode})`,
+      `- Ngày khởi hành dự kiến: ${confirmedBooking.departureDateFormatted}`,
+      `- Chuyến tàu: ${confirmedBooking.tripSlotLabel}`,
+      `- Toa & Hạng vé: ${confirmedBooking.carriageName} · ${confirmedBooking.tierName}`,
+      `- Hành khách: ${confirmedBooking.breakdown.totalPassengers} khách (${confirmedBooking.breakdown.totalSeatedPassengers} ghế có vé)`,
+      `- Tạm tính tham khảo: ${formatVnd(confirmedBooking.breakdown.totalVnd)}`,
+      `- Người liên hệ: ${confirmedBooking.fullName} · ${confirmedBooking.phone} · ${confirmedBooking.email}`,
+      ...(confirmedBooking.note ? [`- Ghi chú: ${confirmedBooking.note}`] : []),
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedSummary(true);
+    } catch {
+      setCopiedSummary(false);
+    }
   };
 
   const dialogExtraAttrs = { closedby: "any" } as Record<string, string>;
@@ -367,9 +394,12 @@ export function BookingForm({
             Đăng ký lịch trình chuyến tàu mong muốn
           </h2>
           <p className="mt-3 text-base leading-relaxed text-earth">
-            Chọn ngày khởi hành, khung giờ, toa Cửa Ô và để lại thông tin liên
-            hệ để nhận tóm tắt yêu cầu và hướng dẫn hoàn tất đặt vé qua kênh
-            chính thức.
+            Chọn ngày khởi hành, khung giờ, toa Cửa Ô để tạo{" "}
+            <strong className="font-semibold text-ink">
+              bản tóm tắt yêu cầu tham khảo
+            </strong>{" "}
+            trên thiết bị của bạn và chuyển tiếp đặt vé chính thức qua website,
+            hotline hoặc quầy vé Ga Hà Nội.
           </p>
         </div>
 
@@ -943,16 +973,20 @@ export function BookingForm({
             </fieldset>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-earth">
-                Hệ thống tạo tóm tắt đơn đặt chỗ và hướng dẫn hoàn tất trực tiếp
-                qua kênh chính thức.
+              <p className="text-xs leading-relaxed text-earth">
+                Biểu mẫu chỉ tạo{" "}
+                <strong className="font-semibold text-ink">
+                  bản tóm tắt tham khảo trên trình duyệt
+                </strong>{" "}
+                (chưa giữ ghế, chưa thanh toán và không tự gửi dữ liệu cá nhân
+                lên máy chủ).
               </p>
               <button
                 type="submit"
                 className="motion-press inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-lacquer px-6 py-3 text-sm font-semibold text-ivory shadow-sm hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
               >
                 <Send className="size-4 shrink-0 text-brass" aria-hidden="true" />
-                <span>Xác nhận thông tin giữ chỗ</span>
+                <span>Tạo bản tóm tắt yêu cầu</span>
               </button>
             </div>
           </form>
@@ -1065,18 +1099,18 @@ export function BookingForm({
           <div className="p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4 border-b border-brass/30 pb-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-jade/12 px-3 py-1 text-xs font-semibold text-jade">
-                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  <span>Tóm tắt yêu cầu đặt chỗ</span>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-brass/50 bg-sand px-3 py-1 text-xs font-semibold text-lacquer">
+                  <Info className="size-3.5" aria-hidden="true" />
+                  <span>Bản tóm tắt yêu cầu · Chưa phải vé xác nhận</span>
                 </div>
                 <h1
                   id="booking-modal-title"
                   className="mt-2 font-serif text-2xl font-bold text-ink"
                 >
-                  Đã ghi nhận thông tin chuyến tàu
+                  Tóm tắt lịch trình dự kiến của bạn
                 </h1>
                 <p className="mt-1 text-xs tabular-nums text-earth">
-                  Mã tham khảo:{" "}
+                  Mã tham khảo cục bộ:{" "}
                   <strong className="font-semibold text-lacquer">
                     {confirmedBooking.bookingCode}
                   </strong>
@@ -1149,12 +1183,14 @@ export function BookingForm({
               </div>
             </dl>
 
-            <div className="mt-5 rounded-xl border border-brass/35 bg-sand/70 p-4 text-xs leading-relaxed text-earth">
-              <p className="font-semibold text-ink">
-                Bước tiếp theo để xuất vé chính thức:
+            <div className="mt-5 rounded-xl border border-lacquer/30 bg-sand/75 p-4 text-xs leading-relaxed text-earth">
+              <p className="font-semibold text-lacquer">
+                Lưu ý quan trọng: Đây chưa phải vé đã xác nhận hay thanh toán
               </p>
               <p className="mt-1">
-                Vui lòng hoàn tất đặt chỗ và thanh toán qua website chính thức{" "}
+                Thông tin trên chỉ hiển thị tại trình duyệt để bạn tiện đối
+                chiếu (chưa giữ ghế và chưa gửi dữ liệu cá nhân lên máy chủ). Để
+                đặt vé chính thức, vui lòng hoàn tất qua website{" "}
                 <a
                   href={OFFICIAL_CHANNELS.websiteUrl}
                   target="_blank"
@@ -1175,10 +1211,48 @@ export function BookingForm({
               </p>
             </div>
 
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5">
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="motion-press inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-brass/50 bg-ivory px-4 py-2 text-xs font-semibold text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
+              >
+                {copiedSummary ? (
+                  <>
+                    <Check
+                      className="size-4 text-jade"
+                      aria-hidden="true"
+                    />
+                    <span className="text-jade">Đã sao chép bản tóm tắt</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy
+                      className="size-4 text-lacquer"
+                      aria-hidden="true"
+                    />
+                    <span>Sao chép tóm tắt để đặt vé</span>
+                  </>
+                )}
+              </button>
+              <span aria-live="polite" className="sr-only">
+                {copiedSummary ? "Đã sao chép bản tóm tắt vào bộ nhớ tạm" : ""}
+              </span>
+            </div>
+
             <form
               method="dialog"
-              className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-end"
+              className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:justify-end"
             >
+              <a
+                href={OFFICIAL_CHANNELS.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brass/45 bg-sand/70 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
+              >
+                <Globe className="size-4 text-lacquer" aria-hidden="true" />
+                <span>Mở {OFFICIAL_CHANNELS.websiteLabel}</span>
+              </a>
               <a
                 href={OFFICIAL_CHANNELS.hotlineHref}
                 className="motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brass/45 bg-sand/70 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
@@ -1192,7 +1266,7 @@ export function BookingForm({
                 autoFocus
                 className="motion-press inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-lacquer px-5 py-2.5 text-sm font-semibold text-ivory hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-lacquer"
               >
-                Đã hiểu, đóng cửa sổ
+                Đóng bản tóm tắt
               </button>
             </form>
           </div>
