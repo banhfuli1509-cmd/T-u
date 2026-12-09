@@ -1,11 +1,19 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import {
   AlertTriangle,
   Calendar,
+  CheckCircle2,
+  Crown,
   Globe,
+  Info,
   MapPin,
   Phone,
   Send,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import {
   CARRIAGES,
@@ -14,8 +22,284 @@ import {
   TICKET_TIERS,
   formatVnd,
 } from "@/data/trainData";
+import {
+  MAX_PASSENGERS_PER_GROUP,
+  calculateTicketEstimate,
+  clampPassengerCount,
+  getTodayLocalDateString,
+  inspectDepartureDate,
+  isValidEmail,
+  isValidVietnamPhone,
+} from "@/lib/pricing";
+import type {
+  BookingSummary,
+  CalculatorTransferPayload,
+  CarriageId,
+  PassengerCounts,
+  TicketTierId,
+  TripSlotId,
+} from "@/types";
 
-export function BookingForm() {
+interface BookingFormProps {
+  transferPayload?: CalculatorTransferPayload | null;
+}
+
+type ValidatedField = "departureDate" | "fullName" | "phone" | "email" | "passengers";
+
+interface FormErrors {
+  departureDate?: string;
+  fullName?: string;
+  phone?: string;
+  email?: string;
+  passengers?: string;
+}
+
+const STANDARD_TIERS = TICKET_TIERS.filter((tier) => !tier.isVip);
+
+export function BookingForm({ transferPayload }: BookingFormProps) {
+  const [departureDate, setDepartureDate] = useState<string>("");
+  const [tripSlot, setTripSlot] = useState<TripSlotId>("morning");
+  const [carriageId, setCarriageId] = useState<CarriageId>("o-cau-den");
+  const [tierId, setTierId] = useState<TicketTierId>("standard-floor-1");
+  const [passengers, setPassengers] = useState<PassengerCounts>({
+    adults: 2,
+    children: 0,
+    seniors: 0,
+    infants: 0,
+  });
+  const [fullName, setFullName] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [note, setNote] = useState<string>("");
+
+  const [touched, setTouched] = useState<Record<ValidatedField, boolean>>({
+    departureDate: false,
+    fullName: false,
+    phone: false,
+    email: false,
+    passengers: false,
+  });
+  const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
+  const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [confirmedBooking, setConfirmedBooking] =
+    useState<BookingSummary | null>(null);
+
+  const dateRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const adultsRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const isVipCarriage = carriageId === "o-cho-dua";
+  const effectiveTierId: TicketTierId = isVipCarriage ? "vip-all" : tierId;
+
+  // Sync from PricingCalculator when user clicks "Chuyển sang đặt vé"
+  useEffect(() => {
+    if (!transferPayload) return;
+
+    setPassengers(transferPayload.passengers);
+    if (transferPayload.tierId === "vip-all") {
+      setCarriageId("o-cho-dua");
+      setTierId("vip-all");
+    } else {
+      setTierId(transferPayload.tierId);
+      setCarriageId((prev) => (prev === "o-cho-dua" ? "o-cau-den" : prev));
+    }
+    setSyncNotice(
+      "Đã đồng bộ hạng vé và số lượng hành khách từ công cụ ước tính chi phí.",
+    );
+  }, [transferPayload]);
+
+  // Open native <dialog> when a booking is confirmed
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !confirmedBooking) return;
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+  }, [confirmedBooking]);
+
+  // Safari fallback for closedby="any" (pointerdown + pointerup outside bounding box)
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || typeof window === "undefined") return;
+    if ("closedBy" in HTMLDialogElement.prototype) return;
+
+    const isOutside = (event: PointerEvent): boolean => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const handlePointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const handlePointerUp = (event: PointerEvent) => {
+      if (pressedOutside && isOutside(event) && dialog.open) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", handlePointerDown);
+    dialog.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", handlePointerDown);
+      dialog.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, []);
+
+  const parsedDate = useMemo(
+    () => (departureDate ? inspectDepartureDate(departureDate) : null),
+    [departureDate],
+  );
+
+  const breakdown = useMemo(
+    () => calculateTicketEstimate(effectiveTierId, passengers),
+    [effectiveTierId, passengers],
+  );
+
+  const todayStr = useMemo(() => getTodayLocalDateString(), []);
+
+  const errors: FormErrors = useMemo(() => {
+    const next: FormErrors = {};
+
+    if (!departureDate) {
+      next.departureDate = "Vui lòng chọn ngày khởi hành dự kiến.";
+    } else if (!parsedDate) {
+      next.departureDate = "Ngày khởi hành không hợp lệ.";
+    } else if (departureDate < todayStr) {
+      next.departureDate =
+        "Ngày khởi hành không thể nằm trong quá khứ. Vui lòng chọn từ hôm nay trở đi.";
+    } else if (parsedDate.status === "monday-off") {
+      next.departureDate =
+        "Thứ Hai đoàn tàu nghỉ chạy cố định. Vui lòng chọn một ngày khác.";
+    }
+
+    if (breakdown.totalSeatedPassengers < 1) {
+      next.passengers =
+        "Vui lòng nhập tối thiểu 1 hành khách có ghế để đăng ký giữ chỗ.";
+    }
+
+    if (fullName.trim().length < 2) {
+      next.fullName =
+        "Vui lòng nhập đầy đủ họ và tên (trùng khớp CCCD/Hộ chiếu bản gốc).";
+    }
+
+    if (!phone.trim()) {
+      next.phone = "Vui lòng nhập số điện thoại liên hệ.";
+    } else if (!isValidVietnamPhone(phone)) {
+      next.phone =
+        "Số điện thoại Việt Nam chưa đúng định dạng (ví dụ: 0912 345 678 hoặc +84912345678).";
+    }
+
+    if (!email.trim()) {
+      next.email = "Vui lòng nhập địa chỉ email để nhận thông tin xác nhận.";
+    } else if (!isValidEmail(email)) {
+      next.email = "Nhập địa chỉ email đúng định dạng, ví dụ: ban@example.com.";
+    }
+
+    return next;
+  }, [
+    departureDate,
+    parsedDate,
+    todayStr,
+    breakdown.totalSeatedPassengers,
+    fullName,
+    phone,
+    email,
+  ]);
+
+  const shouldShowError = (field: ValidatedField): boolean =>
+    Boolean(errors[field]) && (touched[field] || hasSubmitted);
+
+  const markTouched = (field: ValidatedField) => {
+    setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  };
+
+  const handleCarriageChange = (nextCarriageId: CarriageId) => {
+    setCarriageId(nextCarriageId);
+    if (nextCarriageId === "o-cho-dua") {
+      setTierId("vip-all");
+    } else if (tierId === "vip-all") {
+      setTierId("standard-floor-1");
+    }
+  };
+
+  const updatePassenger = (key: keyof PassengerCounts, value: string, max: number) => {
+    setPassengers((prev) => ({
+      ...prev,
+      [key]: clampPassengerCount(Number.parseInt(value || "0", 10), max),
+    }));
+  };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setHasSubmitted(true);
+
+    if (errors.departureDate) {
+      dateRef.current?.focus();
+      return;
+    }
+    if (errors.passengers) {
+      adultsRef.current?.focus();
+      return;
+    }
+    if (errors.fullName) {
+      nameRef.current?.focus();
+      return;
+    }
+    if (errors.phone) {
+      phoneRef.current?.focus();
+      return;
+    }
+    if (errors.email) {
+      emailRef.current?.focus();
+      return;
+    }
+
+    const selectedCarriage =
+      CARRIAGES.find((c) => c.id === carriageId) ?? CARRIAGES[0]!;
+    const selectedSlot =
+      SCHEDULE_SLOTS.find((s) => s.id === tripSlot) ?? SCHEDULE_SLOTS[0]!;
+
+    const randomCode = String(Math.floor(100000 + Math.random() * 900000));
+    const summary: BookingSummary = {
+      bookingCode: `HNT-${randomCode}`,
+      departureDate,
+      departureDateFormatted: parsedDate?.formattedVi ?? departureDate,
+      dayScheduleNote: parsedDate?.scheduleMessage ?? "",
+      tripSlotId: selectedSlot.id,
+      tripSlotLabel: `${selectedSlot.name} (${selectedSlot.runTime} · ${selectedSlot.boardingTime})`,
+      carriageId: selectedCarriage.id,
+      carriageName: selectedCarriage.name,
+      tierId: effectiveTierId,
+      tierName: breakdown.tierName,
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      note: note.trim(),
+      breakdown,
+    };
+
+    setConfirmedBooking(summary);
+  };
+
+  const handleDialogClose = () => {
+    const dialog = dialogRef.current;
+    if (dialog) {
+      dialog.returnValue = "";
+    }
+  };
+
+  const dialogExtraAttrs = { closedby: "any" } as Record<string, string>;
+
   return (
     <section
       id="booking"
@@ -36,14 +320,39 @@ export function BookingForm() {
           </h2>
           <p className="mt-3 text-base leading-relaxed text-earth">
             Chọn ngày khởi hành, khung giờ, toa Cửa Ô và để lại thông tin liên
-            hệ để nhận tư vấn và hướng dẫn xác nhận vé qua kênh chính thức.
+            hệ để nhận tóm tắt yêu cầu và hướng dẫn hoàn tất đặt vé qua kênh
+            chính thức.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
-          {/* Booking Form Card */}
+        {/* Sync Notification Banner */}
+        {syncNotice && (
+          <div
+            role="status"
+            className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-jade/35 bg-jade/10 px-4 py-3 text-sm text-ink"
+          >
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2
+                className="size-4 shrink-0 text-jade"
+                aria-hidden="true"
+              />
+              <span>{syncNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSyncNotice(null)}
+              aria-label="Đóng thông báo đồng bộ"
+              className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-earth hover:bg-ivory hover:text-ink"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-12">
+          {/* Interactive Booking Form */}
           <form
-            action="#booking"
+            onSubmit={handleSubmit}
             className="rounded-xl border border-brass/35 bg-ivory p-6 shadow-xs sm:p-8 lg:col-span-8"
             noValidate
           >
@@ -56,28 +365,91 @@ export function BookingForm() {
                 >
                   Ngày khởi hành <span className="text-lacquer">*</span>
                 </label>
-                <div className="relative mt-2">
-                  <input
-                    id="booking-date"
-                    name="departureDate"
-                    type="date"
-                    required
-                    className="min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
-                  />
-                </div>
-                <p className="mt-1.5 flex items-start gap-1.5 text-xs text-earth">
-                  <AlertTriangle
-                    className="mt-0.5 size-3.5 shrink-0 text-lacquer"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Thứ Bảy &amp; Chủ Nhật chạy cố định ·{" "}
-                    <strong className="font-semibold text-lacquer">
-                      Thứ Hai nghỉ chạy cố định
-                    </strong>{" "}
-                    · Thứ 3–Thứ 6 linh hoạt theo đợt.
-                  </span>
-                </p>
+                <span
+                  id="booking-date-hint"
+                  className="mt-1 block text-xs text-earth"
+                >
+                  T7 &amp; CN chạy cố định · Thứ Hai nghỉ chạy cố định
+                </span>
+                <input
+                  ref={dateRef}
+                  id="booking-date"
+                  name="departureDate"
+                  type="date"
+                  min={todayStr}
+                  required
+                  value={departureDate}
+                  onChange={(event) => setDepartureDate(event.target.value)}
+                  onBlur={() => markTouched("departureDate")}
+                  aria-invalid={shouldShowError("departureDate") ? "true" : "false"}
+                  aria-describedby={
+                    shouldShowError("departureDate")
+                      ? "booking-date-hint booking-date-error"
+                      : "booking-date-hint"
+                  }
+                  className={
+                    shouldShowError("departureDate")
+                      ? "mt-2 min-h-11 w-full rounded-lg border-2 border-lacquer bg-lacquer/5 px-3.5 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
+                      : "mt-2 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
+                  }
+                />
+
+                {/* Live Schedule Status Feedback */}
+                {parsedDate && parsedDate.status === "monday-off" && (
+                  <p
+                    id="booking-date-error"
+                    role="alert"
+                    className="mt-2 flex items-start gap-1.5 rounded-lg border border-lacquer/40 bg-lacquer/8 p-2.5 text-xs font-medium text-lacquer"
+                  >
+                    <AlertTriangle
+                      className="mt-0.5 size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{parsedDate.scheduleMessage}</span>
+                  </p>
+                )}
+
+                {parsedDate && parsedDate.status === "fixed-weekend" && (
+                  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-jade/30 bg-jade/8 p-2.5 text-xs text-jade">
+                    <CheckCircle2
+                      className="mt-0.5 size-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong>{parsedDate.formattedVi}:</strong>{" "}
+                      {parsedDate.scheduleMessage}
+                    </span>
+                  </p>
+                )}
+
+                {parsedDate && parsedDate.status === "flexible-weekday" && (
+                  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-brass/45 bg-sand/70 p-2.5 text-xs text-earth">
+                    <Info
+                      className="mt-0.5 size-4 shrink-0 text-brass"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      <strong className="text-ink">
+                        {parsedDate.formattedVi}:
+                      </strong>{" "}
+                      {parsedDate.scheduleMessage}
+                    </span>
+                  </p>
+                )}
+
+                {shouldShowError("departureDate") &&
+                  parsedDate?.status !== "monday-off" && (
+                    <p
+                      id="booking-date-error"
+                      className="mt-2 flex items-start gap-1.5 text-xs font-medium text-lacquer"
+                    >
+                      <AlertTriangle
+                        className="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{errors.departureDate}</span>
+                    </p>
+                  )}
               </div>
 
               {/* Trip Slot */}
@@ -85,27 +457,38 @@ export function BookingForm() {
                 <span className="block text-sm font-semibold text-ink">
                   Chọn chuyến trong ngày <span className="text-lacquer">*</span>
                 </span>
+                <span className="mt-1 block text-xs text-earth">
+                  Có mặt trước giờ khởi hành ít nhất 15 – 30 phút
+                </span>
                 <div className="mt-2 grid grid-cols-2 gap-2.5">
-                  {SCHEDULE_SLOTS.map((slot, index) => (
-                    <label
-                      key={slot.id}
-                      className="flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border border-brass/45 bg-sand/45 px-3 py-2 text-xs transition-colors hover:border-lacquer/60 has-[:checked]:border-lacquer has-[:checked]:bg-lacquer/8"
-                    >
-                      <span className="flex items-center gap-2 font-semibold text-ink">
-                        <input
-                          type="radio"
-                          name="tripSlot"
-                          value={slot.id}
-                          defaultChecked={index === 0}
-                          className="size-4 accent-lacquer"
-                        />
-                        {slot.name}
-                      </span>
-                      <span className="mt-0.5 pl-6 tabular-nums text-earth">
-                        {slot.runTime}
-                      </span>
-                    </label>
-                  ))}
+                  {SCHEDULE_SLOTS.map((slot) => {
+                    const checked = tripSlot === slot.id;
+                    return (
+                      <label
+                        key={slot.id}
+                        className={
+                          checked
+                            ? "flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border-2 border-lacquer bg-lacquer/8 px-3 py-2 text-xs transition-colors"
+                            : "flex min-h-11 cursor-pointer flex-col justify-center rounded-lg border border-brass/45 bg-sand/45 px-3 py-2 text-xs transition-colors hover:border-lacquer/60"
+                        }
+                      >
+                        <span className="flex items-center gap-2 font-semibold text-ink">
+                          <input
+                            type="radio"
+                            name="tripSlot"
+                            value={slot.id}
+                            checked={checked}
+                            onChange={() => setTripSlot(slot.id)}
+                            className="size-4 accent-lacquer"
+                          />
+                          {slot.name}
+                        </span>
+                        <span className="mt-0.5 pl-6 tabular-nums text-earth">
+                          {slot.runTime}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -120,7 +503,10 @@ export function BookingForm() {
                 <select
                   id="booking-carriage"
                   name="carriageId"
-                  defaultValue="o-cau-den"
+                  value={carriageId}
+                  onChange={(event) =>
+                    handleCarriageChange(event.target.value as CarriageId)
+                  }
                   className="mt-2 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
                 >
                   {CARRIAGES.map((carriage) => (
@@ -132,7 +518,7 @@ export function BookingForm() {
                 </select>
               </div>
 
-              {/* Deck / Ticket Tier Dropdown */}
+              {/* Deck / Ticket Tier Dropdown (auto-locked when VIP carriage selected) */}
               <div>
                 <label
                   htmlFor="booking-deck"
@@ -143,19 +529,42 @@ export function BookingForm() {
                 <select
                   id="booking-deck"
                   name="deckTier"
-                  defaultValue="standard-floor-1"
-                  className="mt-2 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
+                  value={effectiveTierId}
+                  disabled={isVipCarriage}
+                  onChange={(event) =>
+                    setTierId(event.target.value as TicketTierId)
+                  }
+                  className="mt-2 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 py-2.5 text-sm text-ink disabled:cursor-not-allowed disabled:border-brass disabled:bg-sand/80 disabled:font-semibold disabled:text-lacquer focus-visible:outline-2 focus-visible:outline-lacquer"
                 >
-                  {TICKET_TIERS.map((tier) => (
-                    <option key={tier.id} value={tier.id}>
-                      {tier.name} — {formatVnd(tier.priceVnd)}
+                  {isVipCarriage ? (
+                    <option value="vip-all">
+                      Toa VIP Ô Chợ Dừa — Đồng hạng mọi vị trí (750.000 VNĐ)
                     </option>
-                  ))}
+                  ) : (
+                    STANDARD_TIERS.map((tier) => (
+                      <option key={tier.id} value={tier.id}>
+                        {tier.name} — {formatVnd(tier.priceVnd)}
+                      </option>
+                    ))
+                  )}
                 </select>
-                <p className="mt-1.5 text-xs text-earth">
-                  Riêng Toa VIP Ô Chợ Dừa áp dụng đồng hạng 750.000 VNĐ mọi vị
-                  trí.
-                </p>
+                {isVipCarriage ? (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-lacquer">
+                    <Crown
+                      className="size-3.5 shrink-0 text-brass"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Toa VIP Ô Chợ Dừa tự động áp dụng đồng hạng 750.000 VNĐ
+                      cho mọi vị trí.
+                    </span>
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-xs text-earth">
+                    Chọn Tầng 1 (550.000 VNĐ) hoặc Tầng xép &amp; Tầng 2
+                    (650.000 VNĐ).
+                  </p>
+                )}
               </div>
             </div>
 
@@ -173,49 +582,86 @@ export function BookingForm() {
                     Người lớn
                   </label>
                   <input
+                    ref={adultsRef}
                     id="booking-adults"
                     name="adults"
                     type="number"
-                    min={1}
-                    max={44}
-                    defaultValue={2}
+                    inputMode="numeric"
+                    min={0}
+                    max={MAX_PASSENGERS_PER_GROUP}
+                    value={passengers.adults}
+                    onChange={(event) =>
+                      updatePassenger(
+                        "adults",
+                        event.target.value,
+                        MAX_PASSENGERS_PER_GROUP,
+                      )
+                    }
+                    onBlur={() => markTouched("passengers")}
+                    aria-invalid={shouldShowError("passengers") ? "true" : "false"}
+                    aria-describedby={
+                      shouldShowError("passengers")
+                        ? "booking-passengers-error"
+                        : undefined
+                    }
                     className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3 text-sm font-semibold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
                   />
                 </div>
+
                 <div>
                   <label
                     htmlFor="booking-children"
                     className="block text-xs font-medium text-earth"
                   >
-                    Trẻ 3 – &lt;8 tuổi
+                    Trẻ 3 – &lt;8 tuổi (-10%)
                   </label>
                   <input
                     id="booking-children"
                     name="children"
                     type="number"
+                    inputMode="numeric"
                     min={0}
-                    max={44}
-                    defaultValue={0}
+                    max={MAX_PASSENGERS_PER_GROUP}
+                    value={passengers.children}
+                    onChange={(event) =>
+                      updatePassenger(
+                        "children",
+                        event.target.value,
+                        MAX_PASSENGERS_PER_GROUP,
+                      )
+                    }
+                    onBlur={() => markTouched("passengers")}
                     className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3 text-sm font-semibold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
                   />
                 </div>
+
                 <div>
                   <label
                     htmlFor="booking-seniors"
                     className="block text-xs font-medium text-earth"
                   >
-                    ≥60 tuổi / Chính sách
+                    ≥60 / Chính sách (-5%)
                   </label>
                   <input
                     id="booking-seniors"
                     name="seniors"
                     type="number"
+                    inputMode="numeric"
                     min={0}
-                    max={44}
-                    defaultValue={0}
+                    max={MAX_PASSENGERS_PER_GROUP}
+                    value={passengers.seniors}
+                    onChange={(event) =>
+                      updatePassenger(
+                        "seniors",
+                        event.target.value,
+                        MAX_PASSENGERS_PER_GROUP,
+                      )
+                    }
+                    onBlur={() => markTouched("passengers")}
                     className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3 text-sm font-semibold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
                   />
                 </div>
+
                 <div>
                   <label
                     htmlFor="booking-infants"
@@ -227,12 +673,55 @@ export function BookingForm() {
                     id="booking-infants"
                     name="infants"
                     type="number"
+                    inputMode="numeric"
                     min={0}
                     max={20}
-                    defaultValue={0}
+                    value={passengers.infants}
+                    onChange={(event) =>
+                      updatePassenger("infants", event.target.value, 20)
+                    }
+                    onBlur={() => markTouched("passengers")}
                     className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3 text-sm font-semibold tabular-nums text-ink focus-visible:outline-2 focus-visible:outline-lacquer"
                   />
                 </div>
+              </div>
+
+              {shouldShowError("passengers") && (
+                <p
+                  id="booking-passengers-error"
+                  className="mt-2 flex items-start gap-1.5 text-xs font-medium text-lacquer"
+                >
+                  <AlertTriangle
+                    className="mt-0.5 size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{errors.passengers}</span>
+                </p>
+              )}
+
+              {breakdown.hasInfantWarning && (
+                <p className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-lacquer/35 bg-lacquer/6 p-2.5 text-xs text-lacquer">
+                  <AlertTriangle
+                    className="mt-0.5 size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    Có {breakdown.paidInfantsCount} trẻ dưới 3 tuổi vượt định
+                    mức miễn vé (tối đa 1 trẻ/người lớn), được tính giá vé thông
+                    thường ({formatVnd(breakdown.unitPriceVnd)}/vé).
+                  </span>
+                </p>
+              )}
+
+              {/* Inline Estimate Bar */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-brass/35 bg-sand/65 px-4 py-3 text-sm">
+                <span className="text-earth">
+                  Tạm tính ({breakdown.totalPassengers} khách ·{" "}
+                  {breakdown.tierName})
+                </span>
+                <span className="font-serif text-xl font-bold tabular-nums text-lacquer">
+                  {formatVnd(breakdown.totalVnd)}
+                </span>
               </div>
             </fieldset>
 
@@ -247,18 +736,49 @@ export function BookingForm() {
                     htmlFor="booking-name"
                     className="block text-xs font-semibold text-ink"
                   >
-                    Họ và tên (trùng CCCD/Hộ chiếu){" "}
-                    <span className="text-lacquer">*</span>
+                    Họ và tên <span className="text-lacquer">*</span>
                   </label>
+                  <span
+                    id="booking-name-hint"
+                    className="mt-0.5 block text-xs text-earth"
+                  >
+                    Nhập đúng họ tên trên CCCD hoặc Hộ chiếu bản gốc
+                  </span>
                   <input
+                    ref={nameRef}
                     id="booking-name"
                     name="fullName"
                     type="text"
                     autoComplete="name"
                     required
+                    value={fullName}
+                    onChange={(event) => setFullName(event.target.value)}
+                    onBlur={() => markTouched("fullName")}
+                    aria-invalid={shouldShowError("fullName") ? "true" : "false"}
+                    aria-describedby={
+                      shouldShowError("fullName")
+                        ? "booking-name-hint booking-name-error"
+                        : "booking-name-hint"
+                    }
                     placeholder="Nguyễn Văn A"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                    className={
+                      shouldShowError("fullName")
+                        ? "mt-1.5 min-h-11 w-full rounded-lg border-2 border-lacquer bg-lacquer/5 px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                        : "mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                    }
                   />
+                  {shouldShowError("fullName") && (
+                    <p
+                      id="booking-name-error"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-lacquer"
+                    >
+                      <AlertTriangle
+                        className="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{errors.fullName}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -268,15 +788,47 @@ export function BookingForm() {
                   >
                     Số điện thoại <span className="text-lacquer">*</span>
                   </label>
+                  <span
+                    id="booking-phone-hint"
+                    className="mt-0.5 block text-xs text-earth"
+                  >
+                    Định dạng SĐT Việt Nam (10 chữ số, đầu 03/05/07/08/09)
+                  </span>
                   <input
+                    ref={phoneRef}
                     id="booking-phone"
                     name="phone"
                     type="tel"
                     autoComplete="tel"
                     required
-                    placeholder="09xx xxx xxx"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    onBlur={() => markTouched("phone")}
+                    aria-invalid={shouldShowError("phone") ? "true" : "false"}
+                    aria-describedby={
+                      shouldShowError("phone")
+                        ? "booking-phone-hint booking-phone-error"
+                        : "booking-phone-hint"
+                    }
+                    placeholder="0912 345 678"
+                    className={
+                      shouldShowError("phone")
+                        ? "mt-1.5 min-h-11 w-full rounded-lg border-2 border-lacquer bg-lacquer/5 px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                        : "mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                    }
                   />
+                  {shouldShowError("phone") && (
+                    <p
+                      id="booking-phone-error"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-lacquer"
+                    >
+                      <AlertTriangle
+                        className="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{errors.phone}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -286,15 +838,47 @@ export function BookingForm() {
                   >
                     Email nhận xác nhận <span className="text-lacquer">*</span>
                   </label>
+                  <span
+                    id="booking-email-hint"
+                    className="mt-0.5 block text-xs text-earth"
+                  >
+                    Ví dụ: ban@example.com
+                  </span>
                   <input
+                    ref={emailRef}
                     id="booking-email"
                     name="email"
                     type="email"
                     autoComplete="email"
                     required
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    onBlur={() => markTouched("email")}
+                    aria-invalid={shouldShowError("email") ? "true" : "false"}
+                    aria-describedby={
+                      shouldShowError("email")
+                        ? "booking-email-hint booking-email-error"
+                        : "booking-email-hint"
+                    }
                     placeholder="ban@example.com"
-                    className="mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                    className={
+                      shouldShowError("email")
+                        ? "mt-1.5 min-h-11 w-full rounded-lg border-2 border-lacquer bg-lacquer/5 px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                        : "mt-1.5 min-h-11 w-full rounded-lg border border-brass/45 bg-ivory px-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
+                    }
                   />
+                  {shouldShowError("email") && (
+                    <p
+                      id="booking-email-error"
+                      className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-lacquer"
+                    >
+                      <AlertTriangle
+                        className="mt-0.5 size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{errors.email}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="sm:col-span-2">
@@ -308,6 +892,8 @@ export function BookingForm() {
                     id="booking-note"
                     name="note"
                     rows={3}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
                     placeholder="Ví dụ: Đi cùng người cao tuổi, muốn ngồi gần nhau tại Tầng xép..."
                     className="mt-1.5 w-full rounded-lg border border-brass/45 bg-ivory p-3.5 text-sm text-ink placeholder:text-earth/60 focus-visible:outline-2 focus-visible:outline-lacquer"
                   />
@@ -317,20 +903,20 @@ export function BookingForm() {
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-earth">
-                Thông tin sẽ được đối chiếu và xác nhận trực tiếp theo quy định
-                kênh bán chính thức.
+                Hệ thống tạo tóm tắt đơn đặt chỗ và hướng dẫn hoàn tất trực tiếp
+                qua kênh chính thức.
               </p>
               <button
                 type="submit"
-                className="motion-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-lacquer px-6 py-3 text-sm font-semibold text-ivory shadow-sm hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                className="motion-press inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-lacquer px-6 py-3 text-sm font-semibold text-ivory shadow-sm hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
               >
                 <Send className="size-4 shrink-0 text-brass" aria-hidden="true" />
-                <span>Gửi yêu cầu giữ chỗ</span>
+                <span>Xác nhận thông tin giữ chỗ</span>
               </button>
             </div>
           </form>
 
-          {/* Side Column: Official Booking Channels & Confirmation Flow */}
+          {/* Side Column: Official Booking Channels */}
           <aside className="flex flex-col gap-6 lg:col-span-4">
             <div className="rounded-xl border border-brass/40 bg-lacquer p-6 text-ivory">
               <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-brass uppercase">
@@ -425,6 +1011,152 @@ export function BookingForm() {
           </aside>
         </div>
       </div>
+
+      {/* Native <dialog> Confirmation Modal (No role="dialog", no aria-modal, no manual Esc trap) */}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="booking-modal-title"
+        onClose={handleDialogClose}
+        {...dialogExtraAttrs}
+        className="m-auto w-[min(92vw,36rem)] max-h-[90dvh] overflow-y-auto rounded-2xl border-2 border-brass bg-ivory p-0 text-ink shadow-2xl"
+      >
+        {confirmedBooking && (
+          <div className="p-6 sm:p-7">
+            <div className="flex items-start justify-between gap-4 border-b border-brass/30 pb-4">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-jade/12 px-3 py-1 text-xs font-semibold text-jade">
+                  <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  <span>Tóm tắt yêu cầu đặt chỗ</span>
+                </div>
+                <h1
+                  id="booking-modal-title"
+                  className="mt-2 font-serif text-2xl font-bold text-ink"
+                >
+                  Đã ghi nhận thông tin chuyến tàu
+                </h1>
+                <p className="mt-1 text-xs tabular-nums text-earth">
+                  Mã tham khảo:{" "}
+                  <strong className="font-semibold text-lacquer">
+                    {confirmedBooking.bookingCode}
+                  </strong>
+                </p>
+              </div>
+
+              <form method="dialog">
+                <button
+                  type="submit"
+                  value="close"
+                  aria-label="Đóng hộp thoại xác nhận"
+                  className="inline-flex size-10 cursor-pointer items-center justify-center rounded-lg border border-brass/35 bg-sand/70 text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              </form>
+            </div>
+
+            <dl className="mt-5 space-y-2.5 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-earth">Ngày khởi hành</dt>
+                <dd className="text-right font-semibold text-ink">
+                  {confirmedBooking.departureDateFormatted}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-earth">Khung giờ</dt>
+                <dd className="text-right font-semibold tabular-nums text-ink">
+                  {confirmedBooking.tripSlotLabel}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-earth">Toa &amp; Hạng vé</dt>
+                <dd className="text-right font-semibold text-ink">
+                  {confirmedBooking.carriageName} · {confirmedBooking.tierName}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-earth">Hành khách</dt>
+                <dd className="text-right font-semibold tabular-nums text-ink">
+                  {confirmedBooking.breakdown.totalPassengers} khách (
+                  {confirmedBooking.breakdown.totalSeatedPassengers} ghế có vé)
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-earth">Người đặt</dt>
+                <dd className="text-right font-semibold text-ink">
+                  {confirmedBooking.fullName} · {confirmedBooking.phone}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-earth">Email</dt>
+                <dd className="text-right font-medium text-ink">
+                  {confirmedBooking.email}
+                </dd>
+              </div>
+              {confirmedBooking.note && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-earth">Ghi chú</dt>
+                  <dd className="max-w-xs text-right text-earth">
+                    {confirmedBooking.note}
+                  </dd>
+                </div>
+              )}
+              <div className="flex items-baseline justify-between gap-3 border-t border-brass/30 pt-3">
+                <dt className="font-semibold text-ink">Tổng tạm tính</dt>
+                <dd className="font-serif text-2xl font-bold tabular-nums text-lacquer">
+                  {formatVnd(confirmedBooking.breakdown.totalVnd)}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-5 rounded-xl border border-brass/35 bg-sand/70 p-4 text-xs leading-relaxed text-earth">
+              <p className="font-semibold text-ink">
+                Bước tiếp theo để xuất vé chính thức:
+              </p>
+              <p className="mt-1">
+                Vui lòng hoàn tất đặt chỗ và thanh toán qua website chính thức{" "}
+                <a
+                  href={OFFICIAL_CHANNELS.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-lacquer underline underline-offset-2"
+                >
+                  {OFFICIAL_CHANNELS.websiteLabel}
+                </a>
+                , gọi Hotline{" "}
+                <a
+                  href={OFFICIAL_CHANNELS.hotlineHref}
+                  className="font-semibold tabular-nums text-lacquer underline underline-offset-2"
+                >
+                  {OFFICIAL_CHANNELS.hotlineDisplay}
+                </a>{" "}
+                hoặc mua trực tiếp tại {OFFICIAL_CHANNELS.ticketCounter} (
+                {OFFICIAL_CHANNELS.stationAddress}).
+              </p>
+            </div>
+
+            <form
+              method="dialog"
+              className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-end"
+            >
+              <a
+                href={OFFICIAL_CHANNELS.hotlineHref}
+                className="motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brass/45 bg-sand/70 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
+              >
+                <Phone className="size-4 text-lacquer" aria-hidden="true" />
+                <span>Gọi {OFFICIAL_CHANNELS.hotlineDisplay}</span>
+              </a>
+              <button
+                type="submit"
+                value="confirm"
+                autoFocus
+                className="motion-press inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-lacquer px-5 py-2.5 text-sm font-semibold text-ivory hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-lacquer"
+              >
+                Đã hiểu, đóng cửa sổ
+              </button>
+            </form>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

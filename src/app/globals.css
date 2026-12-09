@@ -125,3 +125,16 @@ body {
     transition-behavior: allow-discrete;
   }
 }
+
+/* Native modal <dialog> scroll containment & Indochine backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgb(31 29 26 / 0.62);
+  backdrop-filter: blur(2px);
+}
+

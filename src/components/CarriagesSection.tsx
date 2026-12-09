@@ -1,5 +1,16 @@
+"use client";
+
+import { useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import Image from "next/image";
-import { Camera, Crown, Layers, Sparkles, Users } from "lucide-react";
+import {
+  ArrowDownRight,
+  Camera,
+  Crown,
+  Layers,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import {
   CARRIAGES,
   CHECKIN_CARRIAGE_NOTE,
@@ -7,8 +18,53 @@ import {
   SITE_BRAND,
   formatVnd,
 } from "@/data/trainData";
+import type { CarriageId } from "@/types";
 
 export function CarriagesSection() {
+  const [activeId, setActiveId] = useState<CarriageId>("o-cau-den");
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const activeIndex = Math.max(
+    0,
+    CARRIAGES.findIndex((item) => item.id === activeId),
+  );
+  const activeCarriage = CARRIAGES[activeIndex] ?? CARRIAGES[0]!;
+  const isVip = activeCarriage.tier === "vip";
+
+  const focusTabByIndex = (nextIndex: number) => {
+    const normalized = (nextIndex + CARRIAGES.length) % CARRIAGES.length;
+    const nextCarriage = CARRIAGES[normalized];
+    if (!nextCarriage) return;
+    setActiveId(nextCarriage.id);
+    tabRefs.current[normalized]?.focus();
+  };
+
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    switch (event.key) {
+      case "ArrowRight":
+        event.preventDefault();
+        focusTabByIndex(index + 1);
+        break;
+      case "ArrowLeft":
+        event.preventDefault();
+        focusTabByIndex(index - 1);
+        break;
+      case "Home":
+        event.preventDefault();
+        focusTabByIndex(0);
+        break;
+      case "End":
+        event.preventDefault();
+        focusTabByIndex(CARRIAGES.length - 1);
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <section
       id="carriages"
@@ -36,163 +92,228 @@ export function CarriagesSection() {
           </p>
         </div>
 
-        {/* 5-Carriage Tab Strip (Anchor navigation in Phase 1; interactive tabs in Phase 2) */}
-        <div className="mt-8 flex flex-wrap items-center gap-2.5 border-y border-brass/30 py-4">
-          {CARRIAGES.map((carriage) => {
-            const isVip = carriage.tier === "vip";
+        {/* Accessible Interactive Tabs (WAI-ARIA APG) */}
+        <div
+          role="tablist"
+          aria-label="Danh sách 5 toa tàu Cửa Ô"
+          className="mt-8 flex flex-wrap items-center gap-2.5 border-y border-brass/30 py-4"
+        >
+          {CARRIAGES.map((carriage, index) => {
+            const isSelected = carriage.id === activeCarriage.id;
+            const isCarriageVip = carriage.tier === "vip";
+
             return (
-              <a
+              <button
                 key={carriage.id}
-                href={`#toa-${carriage.id}`}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                id={`tab-${carriage.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                aria-controls={`panel-${carriage.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setActiveId(carriage.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={
-                  isVip
-                    ? "motion-press inline-flex min-h-11 items-center gap-2 rounded-lg border border-brass bg-lacquer px-4 py-2 text-sm font-semibold text-ivory hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
-                    : "motion-press inline-flex min-h-11 items-center gap-2 rounded-lg border border-brass/40 bg-sand/75 px-4 py-2 text-sm font-semibold text-ink hover:border-lacquer/40 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                  isSelected
+                    ? "motion-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-brass bg-lacquer px-4 py-2 text-sm font-semibold text-ivory shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                    : "motion-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-brass/40 bg-sand/75 px-4 py-2 text-sm font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
                 }
               >
-                {isVip && (
+                {isCarriageVip && (
                   <Crown
-                    className="size-4 shrink-0 text-brass"
+                    className={
+                      isSelected
+                        ? "size-4 shrink-0 text-brass"
+                        : "size-4 shrink-0 text-lacquer"
+                    }
                     aria-hidden="true"
                   />
                 )}
                 <span>{carriage.shortName}</span>
                 <span
                   className={
-                    isVip
+                    isSelected
                       ? "rounded-full bg-ivory/15 px-2 py-0.5 text-xs tabular-nums text-ivory"
                       : "rounded-full bg-ivory px-2 py-0.5 text-xs tabular-nums text-earth"
                   }
                 >
                   {carriage.totalSeats} ghế
                 </span>
-              </a>
+              </button>
             );
           })}
         </div>
 
-        {/* 5 Carriage Editorial Cards */}
-        <div className="mt-10 space-y-8">
+        {/* Active Carriage Tab Panel */}
+        <div
+          id={`panel-${activeCarriage.id}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${activeCarriage.id}`}
+          className={
+            isVip
+              ? "mt-8 overflow-hidden rounded-xl border-2 border-brass bg-sand/85 shadow-sm"
+              : "mt-8 overflow-hidden rounded-xl border border-brass/35 bg-sand/55 shadow-xs"
+          }
+        >
+          <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8">
+            {/* Visual Frame (4:3 ratio) */}
+            <div className="lg:col-span-5">
+              <figure className="overflow-hidden rounded-lg border border-brass/35 bg-ivory p-1.5">
+                <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-sand">
+                  <Image
+                    key={activeCarriage.id}
+                    src={activeCarriage.imageSrc}
+                    alt={activeCarriage.imageAlt}
+                    width={960}
+                    height={720}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <figcaption className="px-1.5 pt-2 pb-0.5 text-xs text-earth">
+                  {activeCarriage.imageCaption}
+                </figcaption>
+              </figure>
+            </div>
+
+            {/* Carriage Details & 3-Deck Breakdown */}
+            <div className="lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center rounded-full border border-brass/40 bg-ivory px-3 py-1 text-xs font-semibold tabular-nums text-lacquer">
+                  Toa 0{activeCarriage.order} / 05
+                </span>
+
+                {isVip ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-lacquer px-3 py-1 text-xs font-semibold text-ivory">
+                    <Crown
+                      className="size-3.5 text-brass"
+                      aria-hidden="true"
+                    />
+                    <span>{activeCarriage.tierBadge}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-jade/12 px-3 py-1 text-xs font-semibold text-jade">
+                    Toa thường · 2 mức giá theo tầng
+                  </span>
+                )}
+
+                <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums text-earth">
+                  <Users
+                    className="size-3.5 text-brass"
+                    aria-hidden="true"
+                  />
+                  {activeCarriage.totalSeats} ghế · ~{activeCarriage.areaSqm}m²
+                </span>
+              </div>
+
+              <h3 className="mt-3 font-serif text-2xl font-bold text-ink sm:text-3xl">
+                {activeCarriage.name}
+              </h3>
+
+              <p className="mt-1.5 text-sm font-semibold text-lacquer">
+                Phong cách: {activeCarriage.style}
+              </p>
+
+              <p className="mt-2.5 text-sm leading-relaxed text-earth sm:text-base">
+                {activeCarriage.summary}
+              </p>
+
+              {/* 3 Decks Distribution */}
+              <div className="mt-5">
+                <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-earth uppercase">
+                  <Layers
+                    className="size-3.5 text-brass"
+                    aria-hidden="true"
+                  />
+                  <span>Phân bổ sức chứa &amp; mức giá theo tầng</span>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {activeCarriage.decks.map((deck) => (
+                    <div
+                      key={`${activeCarriage.id}-${deck.level}`}
+                      className="flex flex-col justify-between rounded-lg border border-brass/30 bg-ivory px-3.5 py-3"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-ink">
+                            {deck.level}
+                          </span>
+                          <span className="rounded-full bg-sand px-2 py-0.5 text-xs font-semibold tabular-nums text-earth">
+                            {deck.seats} ghế
+                          </span>
+                        </div>
+                        {deck.theme ? (
+                          <p className="mt-1.5 font-serif text-sm font-semibold text-lacquer">
+                            “{deck.theme}”
+                          </p>
+                        ) : (
+                          <p className="mt-1.5 text-xs text-earth">
+                            Không gian tập thể cũ &amp; dân gian
+                          </p>
+                        )}
+                      </div>
+
+                      <p className="mt-3 border-t border-brass/20 pt-2 text-sm font-bold tabular-nums text-ink">
+                        {formatVnd(deck.priceVnd)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href="#pricing"
+                  className="motion-press inline-flex min-h-11 items-center gap-2 rounded-lg bg-lacquer px-4 py-2.5 text-sm font-semibold text-ivory shadow-xs hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                >
+                  <span>Ước tính giá vé toa này</span>
+                  <ArrowDownRight
+                    className="size-4 text-brass"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href="#booking"
+                  className="motion-press inline-flex min-h-11 items-center gap-2 rounded-lg border border-brass/45 bg-ivory px-4 py-2.5 text-sm font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                >
+                  <span>Đặt giữ chỗ ngay</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick 5-Carriage Overview Strip */}
+        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {CARRIAGES.map((carriage) => {
-            const isVip = carriage.tier === "vip";
+            const isSelected = carriage.id === activeCarriage.id;
             return (
-              <article
-                key={carriage.id}
-                id={`toa-${carriage.id}`}
+              <button
+                key={`overview-${carriage.id}`}
+                type="button"
+                onClick={() => setActiveId(carriage.id)}
                 className={
-                  isVip
-                    ? "motion-card scroll-mt-28 overflow-hidden rounded-xl border-2 border-brass bg-sand/85 shadow-sm"
-                    : "motion-card scroll-mt-28 overflow-hidden rounded-xl border border-brass/35 bg-sand/55 shadow-xs"
+                  isSelected
+                    ? "cursor-pointer rounded-xl border-2 border-lacquer bg-sand p-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                    : "motion-card cursor-pointer rounded-xl border border-brass/30 bg-ivory p-3.5 text-left hover:border-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
                 }
               >
-                <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8">
-                  {/* Visual Frame (4:3 ratio) */}
-                  <div className="lg:col-span-5">
-                    <figure className="overflow-hidden rounded-lg border border-brass/35 bg-ivory p-1.5">
-                      <div className="aspect-[4/3] w-full overflow-hidden rounded-md bg-sand">
-                        <Image
-                          src={carriage.imageSrc}
-                          alt={carriage.imageAlt}
-                          width={960}
-                          height={720}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <figcaption className="px-1.5 pt-2 pb-0.5 text-xs text-earth">
-                        {carriage.imageCaption}
-                      </figcaption>
-                    </figure>
-                  </div>
-
-                  {/* Carriage Details & 3-Deck Breakdown */}
-                  <div className="lg:col-span-7">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center rounded-full border border-brass/40 bg-ivory px-3 py-1 text-xs font-semibold tabular-nums text-lacquer">
-                        Toa 0{carriage.order}
-                      </span>
-
-                      {isVip ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-lacquer px-3 py-1 text-xs font-semibold text-ivory">
-                          <Crown
-                            className="size-3.5 text-brass"
-                            aria-hidden="true"
-                          />
-                          <span>{carriage.tierBadge}</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center rounded-full bg-jade/12 px-3 py-1 text-xs font-semibold text-jade">
-                          Toa thường · 2 mức giá theo tầng
-                        </span>
-                      )}
-
-                      <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums text-earth">
-                        <Users
-                          className="size-3.5 text-brass"
-                          aria-hidden="true"
-                        />
-                        {carriage.totalSeats} ghế · ~{carriage.areaSqm}m²
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 font-serif text-2xl font-bold text-ink sm:text-3xl">
-                      {carriage.name}
-                    </h3>
-
-                    <p className="mt-1.5 text-sm font-semibold text-lacquer">
-                      Phong cách: {carriage.style}
-                    </p>
-
-                    <p className="mt-2.5 text-sm leading-relaxed text-earth sm:text-base">
-                      {carriage.summary}
-                    </p>
-
-                    {/* 3 Decks Distribution */}
-                    <div className="mt-5">
-                      <div className="mb-2.5 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-earth uppercase">
-                        <Layers
-                          className="size-3.5 text-brass"
-                          aria-hidden="true"
-                        />
-                        <span>Phân bổ sức chứa &amp; mức giá theo tầng</span>
-                      </div>
-
-                      <div className="grid gap-3 sm:grid-cols-3">
-                        {carriage.decks.map((deck) => (
-                          <div
-                            key={`${carriage.id}-${deck.level}`}
-                            className="flex flex-col justify-between rounded-lg border border-brass/30 bg-ivory px-3.5 py-3"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-ink">
-                                  {deck.level}
-                                </span>
-                                <span className="rounded-full bg-sand px-2 py-0.5 text-xs font-semibold tabular-nums text-earth">
-                                  {deck.seats} ghế
-                                </span>
-                              </div>
-                              {deck.theme ? (
-                                <p className="mt-1.5 font-serif text-sm font-semibold text-lacquer">
-                                  “{deck.theme}”
-                                </p>
-                              ) : (
-                                <p className="mt-1.5 text-xs text-earth">
-                                  Không gian tập thể cũ &amp; dân gian
-                                </p>
-                              )}
-                            </div>
-
-                            <p className="mt-3 border-t border-brass/20 pt-2 text-sm font-bold tabular-nums text-ink">
-                              {formatVnd(deck.priceVnd)}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-serif text-base font-bold text-ink">
+                    {carriage.shortName}
+                  </span>
+                  <span className="text-xs font-semibold tabular-nums text-lacquer">
+                    {carriage.totalSeats} ghế
+                  </span>
                 </div>
-              </article>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-earth">
+                  {carriage.style}
+                </p>
+              </button>
             );
           })}
         </div>

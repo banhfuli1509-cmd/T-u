@@ -1,11 +1,10 @@
-import { BookingForm } from "@/components/BookingForm";
+import { BookingWorkspace } from "@/components/BookingWorkspace";
 import { CarriagesSection } from "@/components/CarriagesSection";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { ItinerarySection } from "@/components/ItinerarySection";
 import { Navbar } from "@/components/Navbar";
 import { PolicyFaq } from "@/components/PolicyFaq";
-import { PricingCalculator } from "@/components/PricingCalculator";
 
 export default function HomePage() {
   return (
@@ -23,8 +22,7 @@ export default function HomePage() {
         <Hero />
         <CarriagesSection />
         <ItinerarySection />
-        <PricingCalculator />
-        <BookingForm />
+        <BookingWorkspace />
         <PolicyFaq />
       </main>
 

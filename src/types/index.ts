@@ -119,3 +119,57 @@ export interface OfficialChannels {
   trialStartDate: string;
   launchDate: string;
 }
+
+export interface PassengerCounts {
+  adults: number;
+  children: number;
+  seniors: number;
+  infants: number;
+}
+
+export interface PriceBreakdown {
+  tierId: TicketTierId;
+  tierName: string;
+  unitPriceVnd: number;
+  adultsCount: number;
+  adultsTotalVnd: number;
+  childrenCount: number;
+  childUnitPriceVnd: number;
+  childrenTotalVnd: number;
+  seniorsCount: number;
+  seniorUnitPriceVnd: number;
+  seniorsTotalVnd: number;
+  infantsCount: number;
+  freeInfantsCount: number;
+  paidInfantsCount: number;
+  paidInfantsTotalVnd: number;
+  totalPassengers: number;
+  totalSeatedPassengers: number;
+  totalVnd: number;
+  hasInfantWarning: boolean;
+}
+
+export interface CalculatorTransferPayload {
+  tierId: TicketTierId;
+  passengers: PassengerCounts;
+  syncedAt: number;
+}
+
+export interface BookingSummary {
+  bookingCode: string;
+  departureDate: string;
+  departureDateFormatted: string;
+  dayScheduleNote: string;
+  tripSlotId: TripSlotId;
+  tripSlotLabel: string;
+  carriageId: CarriageId;
+  carriageName: string;
+  tierId: TicketTierId;
+  tierName: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  note: string;
+  breakdown: PriceBreakdown;
+}
+
