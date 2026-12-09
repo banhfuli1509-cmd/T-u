@@ -1013,15 +1013,28 @@ export function BookingForm({
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-xs text-ivory/70">Website chính thức</p>
+                    <p className="text-xs text-ivory/80">
+                      Cổng đặt vé trực tuyến chính thức
+                    </p>
                     <a
-                      href={OFFICIAL_CHANNELS.websiteUrl}
+                      href={OFFICIAL_CHANNELS.bookingPortalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass"
                     >
-                      {OFFICIAL_CHANNELS.websiteLabel}
+                      {OFFICIAL_CHANNELS.bookingPortalLabel}
                     </a>
+                    <p className="mt-1 text-xs text-ivory/80">
+                      Trang thông tin:{" "}
+                      <a
+                        href={OFFICIAL_CHANNELS.websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline decoration-brass/60 underline-offset-2 hover:text-brass"
+                      >
+                        {OFFICIAL_CHANNELS.websiteLabel}
+                      </a>
+                    </p>
                   </div>
                 </li>
 
@@ -1057,6 +1070,18 @@ export function BookingForm({
                   </div>
                 </li>
               </ul>
+              <p className="mt-4 border-t border-brass/30 pt-3.5 text-xs leading-relaxed text-ivory/85">
+                Tránh kênh mạo danh — xem{" "}
+                <a
+                  href={OFFICIAL_CHANNELS.antiScamNoticeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-ivory underline decoration-brass underline-offset-2 hover:text-brass"
+                >
+                  Cảnh báo kênh giả mạo chính thức trên hanoitrain.vn
+                </a>
+                .
+              </p>
             </div>
 
             <div className="rounded-xl border border-brass/35 bg-ivory p-6">
@@ -1245,13 +1270,13 @@ export function BookingForm({
               className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:justify-end"
             >
               <a
-                href={OFFICIAL_CHANNELS.websiteUrl}
+                href={OFFICIAL_CHANNELS.bookingPortalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="motion-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brass/45 bg-sand/70 px-4 py-2.5 text-sm font-semibold text-ink hover:bg-sand focus-visible:outline-2 focus-visible:outline-lacquer"
               >
                 <Globe className="size-4 text-lacquer" aria-hidden="true" />
-                <span>Mở {OFFICIAL_CHANNELS.websiteLabel}</span>
+                <span>Đặt vé tại {OFFICIAL_CHANNELS.bookingPortalLabel}</span>
               </a>
               <a
                 href={OFFICIAL_CHANNELS.hotlineHref}

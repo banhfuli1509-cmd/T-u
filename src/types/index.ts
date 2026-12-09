@@ -107,9 +107,29 @@ export interface PolicyAccordionItem {
   highlightNote?: string;
 }
 
+export interface VerifiedReferenceLink {
+  id: string;
+  category: "Đặt vé" | "Thông tin" | "Chính sách" | "Đơn vị vận hành" | "An toàn";
+  title: string;
+  domain: string;
+  url: string;
+  description: string;
+}
+
+export interface OfficialSocialLink {
+  label: string;
+  handle: string;
+  url: string;
+}
+
 export interface OfficialChannels {
   websiteLabel: string;
   websiteUrl: string;
+  bookingPortalLabel: string;
+  bookingPortalUrl: string;
+  antiScamNoticeUrl: string;
+  scheduleNewsUrl: string;
+  refundPolicyUrl: string;
   hotlineDisplay: string;
   hotlineHref: string;
   ticketCounter: string;

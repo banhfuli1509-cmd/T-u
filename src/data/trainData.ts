@@ -5,11 +5,13 @@ import type {
   ItineraryStep,
   NavItem,
   OfficialChannels,
+  OfficialSocialLink,
   PolicyAccordionItem,
   RefundRule,
   ScheduleSlot,
   SeatRecommendation,
   TicketTier,
+  VerifiedReferenceLink,
   WeeklyScheduleItem,
 } from "@/types";
 
@@ -512,7 +514,13 @@ export const POLICY_ACCORDION_ITEMS: PolicyAccordionItem[] = [
 
 export const OFFICIAL_CHANNELS: OfficialChannels = {
   websiteLabel: "hanoitrain.vn",
-  websiteUrl: "https://hanoitrain.vn",
+  websiteUrl: "https://hanoitrain.vn/",
+  bookingPortalLabel: "booking.hanoitrain.vn",
+  bookingPortalUrl: "https://booking.hanoitrain.vn/",
+  antiScamNoticeUrl:
+    "https://hanoitrain.vn/canh-bao-cac-kenh-gia-mao-lua-dao-lien-quan-den-tau-ha-noi-5-cua-o/",
+  scheduleNewsUrl: "https://hanoitrain.vn/category/loa-phuong/",
+  refundPolicyUrl: "https://hanoitrain.vn/chinh-sach-hoan-ve/",
   hotlineDisplay: "1900 2695",
   hotlineHref: "tel:19002695",
   ticketCounter: "Quầy vé số 12 – Ga Hà Nội",
@@ -523,6 +531,107 @@ export const OFFICIAL_CHANNELS: OfficialChannels = {
   trialStartDate: "31/08/2025",
   launchDate: "06/09/2025",
 };
+
+/**
+ * Cơ sở liên kết chuẩn đã xác thực trực tiếp HTTP 200 từ hanoitrain.vn & Đường sắt Việt Nam.
+ */
+export const VERIFIED_OFFICIAL_REFERENCES: VerifiedReferenceLink[] = [
+  {
+    id: "booking-portal",
+    category: "Đặt vé",
+    title: "Cổng đặt vé trực tuyến chính thức",
+    domain: "booking.hanoitrain.vn",
+    url: "https://booking.hanoitrain.vn/",
+    description:
+      "Hệ thống đặt vé và thanh toán trực tuyến chính thức của đoàn tàu Hà Nội 5 Cửa Ô.",
+  },
+  {
+    id: "official-home",
+    category: "Thông tin",
+    title: "Trang chủ chính thức The Hanoi Train",
+    domain: "hanoitrain.vn",
+    url: "https://hanoitrain.vn/",
+    description:
+      "Thông tin giới thiệu chính thức hành trình Thăng Long – Kinh Bắc và các trải nghiệm văn hóa.",
+  },
+  {
+    id: "official-itinerary",
+    category: "Thông tin",
+    title: "Hành trình & Trải nghiệm trên tàu",
+    domain: "hanoitrain.vn/hanh-trinh",
+    url: "https://hanoitrain.vn/hanh-trinh/",
+    description:
+      "Chi tiết tuyến Ga Hà Nội – Cầu Long Biên – Ga Từ Sơn – Đền Đô trực tiếp từ đơn vị vận hành.",
+  },
+  {
+    id: "official-schedule-news",
+    category: "Thông tin",
+    title: "Loa phường — Cập nhật lịch chạy & chuyến bổ sung",
+    domain: "hanoitrain.vn/category/loa-phuong",
+    url: "https://hanoitrain.vn/category/loa-phuong/",
+    description:
+      "Tra cứu thông báo lịch chạy linh hoạt Thứ Ba – Thứ Sáu và các chuyến tăng cường theo đợt/tháng.",
+  },
+  {
+    id: "official-refund",
+    category: "Chính sách",
+    title: "Chính sách hoàn vé & thanh toán chính thức",
+    domain: "hanoitrain.vn/chinh-sach-hoan-ve",
+    url: "https://hanoitrain.vn/chinh-sach-hoan-ve/",
+    description:
+      "Quy định hoàn/hủy, đổi tên và điều khoản thanh toán mới nhất do đơn vị vận hành ban hành.",
+  },
+  {
+    id: "anti-scam",
+    category: "An toàn",
+    title: "Cảnh báo các kênh giả mạo, lừa đảo vé tàu",
+    domain: "hanoitrain.vn",
+    url: "https://hanoitrain.vn/canh-bao-cac-kenh-gia-mao-lua-dao-lien-quan-den-tau-ha-noi-5-cua-o/",
+    description:
+      "Danh sách khuyến cáo nhận diện kênh chính thức, tránh đặt nhầm qua fanpage hoặc website giả mạo.",
+  },
+  {
+    id: "dsvn",
+    category: "Đơn vị vận hành",
+    title: "Hệ thống vé điện tử Đường sắt Việt Nam (DSVN)",
+    domain: "dsvn.vn",
+    url: "https://dsvn.vn/",
+    description:
+      "Cổng bán vé điện tử chính thức của Tổng công ty Đường sắt Việt Nam.",
+  },
+  {
+    id: "vnr",
+    category: "Đơn vị vận hành",
+    title: "Tổng công ty Đường sắt Việt Nam (VNR)",
+    domain: "vr.com.vn",
+    url: "https://vr.com.vn/",
+    description:
+      "Cổng thông tin chính thức của đơn vị phối hợp vận hành đoàn tàu du lịch văn hóa Hà Nội 5 Cửa Ô.",
+  },
+];
+
+export const OFFICIAL_SOCIAL_LINKS: OfficialSocialLink[] = [
+  {
+    label: "Facebook",
+    handle: "hanoitrainofficial2025",
+    url: "https://www.facebook.com/hanoitrainofficial2025",
+  },
+  {
+    label: "Instagram",
+    handle: "@hanoitrain.official",
+    url: "https://www.instagram.com/hanoitrain.official/",
+  },
+  {
+    label: "TikTok",
+    handle: "@hanoitrain.official",
+    url: "https://www.tiktok.com/@hanoitrain.official",
+  },
+  {
+    label: "YouTube",
+    handle: "@HanoiTrain",
+    url: "https://www.youtube.com/@HanoiTrain",
+  },
+];
 
 export function formatVnd(amount: number): string {
   return `${new Intl.NumberFormat("vi-VN").format(amount)} VNĐ`;

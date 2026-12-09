@@ -1,8 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight, ChevronsUpDown, FileText, Info } from "lucide-react";
-import { POLICY_ACCORDION_ITEMS, REFUND_RULES } from "@/data/trainData";
+import {
+  ChevronRight,
+  ChevronsUpDown,
+  ExternalLink,
+  FileText,
+  Info,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  POLICY_ACCORDION_ITEMS,
+  REFUND_RULES,
+  VERIFIED_OFFICIAL_REFERENCES,
+} from "@/data/trainData";
 
 function buildInitialOpenState(): Record<string, boolean> {
   const initial: Record<string, boolean> = {};
@@ -156,6 +167,65 @@ export function PolicyFaq() {
                 </details>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Verified Official References & Live URLs */}
+        <div className="mt-14 border-t border-brass/30 pt-10">
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-jade uppercase">
+              <ShieldCheck className="size-4 text-brass" aria-hidden="true" />
+              <span>Cơ sở đối chiếu &amp; URL chính thức đã xác thực</span>
+            </div>
+            <h3 className="mt-2 font-serif text-2xl font-bold text-ink">
+              Tra cứu trực tiếp từ hệ thống The Hanoi Train &amp; Đường sắt Việt Nam
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-earth">
+              Toàn bộ đường dẫn dưới đây dẫn trực tiếp tới cổng thông tin, cổng
+              đặt vé và cảnh báo an toàn chính thức của đơn vị vận hành (DSVN &amp;
+              BHL) để bạn đối chiếu lịch chạy mới nhất và tránh kênh giả mạo.
+            </p>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {VERIFIED_OFFICIAL_REFERENCES.map((ref) => (
+              <a
+                key={ref.id}
+                href={ref.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="motion-card group flex flex-col justify-between rounded-xl border border-brass/35 bg-sand/60 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={
+                        ref.category === "An toàn"
+                          ? "rounded-full bg-lacquer/12 px-2.5 py-0.5 text-xs font-semibold text-lacquer"
+                          : "rounded-full bg-jade/12 px-2.5 py-0.5 text-xs font-semibold text-jade"
+                      }
+                    >
+                      {ref.category}
+                    </span>
+                    <ExternalLink
+                      className="size-4 shrink-0 text-earth transition-colors group-hover:text-lacquer"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <p className="mt-2.5 font-serif text-base font-bold text-ink group-hover:text-lacquer">
+                    {ref.title}
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-earth">
+                    {ref.description}
+                  </p>
+                </div>
+
+                <p className="mt-3 truncate border-t border-brass/25 pt-2.5 text-xs font-semibold text-lacquer">
+                  {ref.domain}
+                </p>
+              </a>
+            ))}
           </div>
         </div>
       </div>

@@ -1,5 +1,10 @@
 import { Globe, MapPin, Phone, TrainFront } from "lucide-react";
-import { NAV_ITEMS, OFFICIAL_CHANNELS, SITE_BRAND } from "@/data/trainData";
+import {
+  NAV_ITEMS,
+  OFFICIAL_CHANNELS,
+  OFFICIAL_SOCIAL_LINKS,
+  SITE_BRAND,
+} from "@/data/trainData";
 
 export function Footer() {
   return (
@@ -69,12 +74,23 @@ export function Footer() {
                   aria-hidden="true"
                 />
                 <div>
-                  <span className="block text-xs text-ivory/60">Website</span>
+                  <span className="block text-xs text-ivory/75">
+                    Cổng đặt vé &amp; Website chính thức
+                  </span>
+                  <a
+                    href={OFFICIAL_CHANNELS.bookingPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center font-semibold text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass"
+                  >
+                    {OFFICIAL_CHANNELS.bookingPortalLabel}
+                  </a>
+                  <span className="mx-2 text-ivory/50">·</span>
                   <a
                     href={OFFICIAL_CHANNELS.websiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-ivory underline decoration-brass/60 underline-offset-4 hover:text-brass"
+                    className="inline-flex min-h-11 items-center font-semibold text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass"
                   >
                     {OFFICIAL_CHANNELS.websiteLabel}
                   </a>
@@ -119,14 +135,32 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-brass/25 pt-6 text-xs text-ivory/60 sm:flex sm:items-center sm:justify-between">
-          <p>
-            © {SITE_BRAND.vietnameseName} ({SITE_BRAND.englishName}).
-          </p>
-          <p className="mt-2 sm:mt-0">
-            Hành trình di sản Thăng Long – Kinh Bắc · Ga Hà Nội ↔ Ga Từ Sơn (Bắc
-            Ninh)
-          </p>
+        <div className="mt-10 border-t border-brass/25 pt-6 text-xs text-ivory/75">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pb-4">
+            <span className="font-semibold text-brass">
+              Kênh mạng xã hội xác thực từ hanoitrain.vn:
+            </span>
+            {OFFICIAL_SOCIAL_LINKS.map((social) => (
+              <a
+                key={social.label}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center text-ivory/85 underline decoration-brass/50 underline-offset-4 hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
+              >
+                {social.label} ({social.handle})
+              </a>
+            ))}
+          </div>
+          <div className="border-t border-brass/20 pt-4 sm:flex sm:items-center sm:justify-between">
+            <p>
+              © {SITE_BRAND.vietnameseName} ({SITE_BRAND.englishName}).
+            </p>
+            <p className="mt-2 sm:mt-0">
+              Hành trình di sản Thăng Long – Kinh Bắc · Ga Hà Nội ↔ Ga Từ Sơn (Bắc
+              Ninh)
+            </p>
+          </div>
         </div>
       </div>
     </footer>

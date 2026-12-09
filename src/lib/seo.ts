@@ -94,6 +94,12 @@ export function buildHomeJsonLd() {
         name: OFFICIAL_CHANNELS.operators,
         url: OFFICIAL_CHANNELS.websiteUrl,
         telephone: OFFICIAL_CHANNELS.hotlineDisplay,
+        sameAs: [
+          OFFICIAL_CHANNELS.websiteUrl,
+          OFFICIAL_CHANNELS.bookingPortalUrl,
+          "https://dsvn.vn/",
+          "https://vr.com.vn/",
+        ],
         address: {
           "@type": "PostalAddress",
           streetAddress: "120 Lê Duẩn",
@@ -117,7 +123,7 @@ export function buildHomeJsonLd() {
         description: `${tier.carriageScope} — ${tier.deckScope}`,
         price: tier.priceVnd,
         priceCurrency: "VND",
-        url: OFFICIAL_CHANNELS.websiteUrl,
+        url: OFFICIAL_CHANNELS.bookingPortalUrl,
       })),
     },
     {
