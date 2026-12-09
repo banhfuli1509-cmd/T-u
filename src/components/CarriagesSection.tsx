@@ -28,7 +28,8 @@ export function CarriagesSection() {
     0,
     CARRIAGES.findIndex((item) => item.id === activeId),
   );
-  const activeCarriage = CARRIAGES[activeIndex] ?? CARRIAGES[0]!;
+  const activeCarriage = CARRIAGES[activeIndex] ?? CARRIAGES[0];
+  if (!activeCarriage) return null;
   const isVip = activeCarriage.tier === "vip";
 
   const focusTabByIndex = (nextIndex: number) => {

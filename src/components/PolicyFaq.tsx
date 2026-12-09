@@ -1,29 +1,33 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronRight, ChevronsUpDown, FileText, Info } from "lucide-react";
 import { POLICY_ACCORDION_ITEMS, REFUND_RULES } from "@/data/trainData";
 
-export function PolicyFaq() {
-  const detailsRefs = useRef<Array<HTMLDetailsElement | null>>([]);
-  const [allExpanded, setAllExpanded] = useState<boolean>(false);
+function buildInitialOpenState(): Record<string, boolean> {
+  const initial: Record<string, boolean> = {};
+  POLICY_ACCORDION_ITEMS.forEach((item, index) => {
+    initial[item.id] = index === 0;
+  });
+  return initial;
+}
 
-  const syncExpandedState = () => {
-    const items = detailsRefs.current.filter(
-      (node): node is HTMLDetailsElement => node !== null,
-    );
-    if (items.length === 0) return;
-    setAllExpanded(items.every((item) => item.open));
-  };
+export function PolicyFaq() {
+  const [openMap, setOpenMap] = useState<Record<string, boolean>>(
+    buildInitialOpenState,
+  );
+
+  const allExpanded = POLICY_ACCORDION_ITEMS.every((item) =>
+    Boolean(openMap[item.id]),
+  );
 
   const handleToggleAll = () => {
     const nextOpen = !allExpanded;
-    for (const item of detailsRefs.current) {
-      if (item) {
-        item.open = nextOpen;
-      }
+    const nextMap: Record<string, boolean> = {};
+    for (const item of POLICY_ACCORDION_ITEMS) {
+      nextMap[item.id] = nextOpen;
     }
-    setAllExpanded(nextOpen);
+    setOpenMap(nextMap);
   };
 
   return (
@@ -101,14 +105,18 @@ export function PolicyFaq() {
             </div>
 
             <div className="space-y-4">
-              {POLICY_ACCORDION_ITEMS.map((item, index) => (
+              {POLICY_ACCORDION_ITEMS.map((item) => (
                 <details
                   key={item.id}
-                  ref={(el) => {
-                    detailsRefs.current[index] = el;
+                  open={Boolean(openMap[item.id])}
+                  onToggle={(event) => {
+                    const isOpen = event.currentTarget.open;
+                    setOpenMap((prev) =>
+                      prev[item.id] === isOpen
+                        ? prev
+                        : { ...prev, [item.id]: isOpen },
+                    );
                   }}
-                  open={index === 0}
-                  onToggle={syncExpandedState}
                   className="overflow-hidden rounded-xl border border-brass/35 bg-sand/55"
                 >
                   <summary className="flex min-h-14 items-center gap-3 px-5 py-4 text-left text-base font-semibold text-ink transition-colors hover:bg-sand/90 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-lacquer sm:px-6">

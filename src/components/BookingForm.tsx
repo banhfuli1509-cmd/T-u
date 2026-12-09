@@ -26,6 +26,7 @@ import {
   MAX_PASSENGERS_PER_GROUP,
   calculateTicketEstimate,
   clampPassengerCount,
+  generateBookingReferenceCode,
   getTodayLocalDateString,
   inspectDepartureDate,
   isValidEmail,
@@ -81,6 +82,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
   });
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const [todayStr, setTodayStr] = useState<string>("");
   const [confirmedBooking, setConfirmedBooking] =
     useState<BookingSummary | null>(null);
 
@@ -93,6 +95,11 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
 
   const isVipCarriage = carriageId === "o-cho-dua";
   const effectiveTierId: TicketTierId = isVipCarriage ? "vip-all" : tierId;
+
+  // Hydrate client local date on mount to prevent SSR/client hydration mismatches
+  useEffect(() => {
+    setTodayStr(getTodayLocalDateString());
+  }, []);
 
   // Sync from PricingCalculator when user clicks "Chuyển sang đặt vé"
   useEffect(() => {
@@ -155,17 +162,22 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
     };
   }, []);
 
+  const selectedCarriage = useMemo(
+    () => CARRIAGES.find((c) => c.id === carriageId) ?? CARRIAGES[0],
+    [carriageId],
+  );
+
   const parsedDate = useMemo(
     () => (departureDate ? inspectDepartureDate(departureDate) : null),
     [departureDate],
   );
 
+  const isPastDate = Boolean(todayStr && departureDate && departureDate < todayStr);
+
   const breakdown = useMemo(
     () => calculateTicketEstimate(effectiveTierId, passengers),
     [effectiveTierId, passengers],
   );
-
-  const todayStr = useMemo(() => getTodayLocalDateString(), []);
 
   const errors: FormErrors = useMemo(() => {
     const next: FormErrors = {};
@@ -174,7 +186,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
       next.departureDate = "Vui lòng chọn ngày khởi hành dự kiến.";
     } else if (!parsedDate) {
       next.departureDate = "Ngày khởi hành không hợp lệ.";
-    } else if (departureDate < todayStr) {
+    } else if (isPastDate) {
       next.departureDate =
         "Ngày khởi hành không thể nằm trong quá khứ. Vui lòng chọn từ hôm nay trở đi.";
     } else if (parsedDate.status === "monday-off") {
@@ -182,9 +194,18 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
         "Thứ Hai đoàn tàu nghỉ chạy cố định. Vui lòng chọn một ngày khác.";
     }
 
+    const accompanyingAdults = breakdown.adultsCount + breakdown.seniorsCount;
     if (breakdown.totalSeatedPassengers < 1) {
       next.passengers =
         "Vui lòng nhập tối thiểu 1 hành khách có ghế để đăng ký giữ chỗ.";
+    } else if (breakdown.infantsCount > 0 && accompanyingAdults < 1) {
+      next.passengers =
+        "Trẻ em dưới 3 tuổi cần có tối thiểu 1 người lớn (hoặc người cao tuổi ≥60) đi kèm.";
+    } else if (
+      selectedCarriage &&
+      breakdown.totalSeatedPassengers > selectedCarriage.totalSeats
+    ) {
+      next.passengers = `${selectedCarriage.name} có tối đa ${selectedCarriage.totalSeats} ghế. Hiện bạn đang chọn ${breakdown.totalSeatedPassengers} ghế có vé.`;
     }
 
     if (fullName.trim().length < 2) {
@@ -209,7 +230,11 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
   }, [
     departureDate,
     parsedDate,
-    todayStr,
+    isPastDate,
+    selectedCarriage,
+    breakdown.adultsCount,
+    breakdown.seniorsCount,
+    breakdown.infantsCount,
     breakdown.totalSeatedPassengers,
     fullName,
     phone,
@@ -264,21 +289,20 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
       return;
     }
 
-    const selectedCarriage =
-      CARRIAGES.find((c) => c.id === carriageId) ?? CARRIAGES[0]!;
+    const chosenCarriage = selectedCarriage ?? CARRIAGES[0];
     const selectedSlot =
-      SCHEDULE_SLOTS.find((s) => s.id === tripSlot) ?? SCHEDULE_SLOTS[0]!;
+      SCHEDULE_SLOTS.find((s) => s.id === tripSlot) ?? SCHEDULE_SLOTS[0];
+    if (!chosenCarriage || !selectedSlot) return;
 
-    const randomCode = String(Math.floor(100000 + Math.random() * 900000));
     const summary: BookingSummary = {
-      bookingCode: `HNT-${randomCode}`,
+      bookingCode: generateBookingReferenceCode(),
       departureDate,
       departureDateFormatted: parsedDate?.formattedVi ?? departureDate,
       dayScheduleNote: parsedDate?.scheduleMessage ?? "",
       tripSlotId: selectedSlot.id,
       tripSlotLabel: `${selectedSlot.name} (${selectedSlot.runTime} · ${selectedSlot.boardingTime})`,
-      carriageId: selectedCarriage.id,
-      carriageName: selectedCarriage.name,
+      carriageId: chosenCarriage.id,
+      carriageName: chosenCarriage.name,
       tierId: effectiveTierId,
       tierName: breakdown.tierName,
       fullName: fullName.trim(),
@@ -296,6 +320,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
     if (dialog) {
       dialog.returnValue = "";
     }
+    setConfirmedBooking(null);
   };
 
   const dialogExtraAttrs = { closedby: "any" } as Record<string, string>;
@@ -376,10 +401,13 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                   id="booking-date"
                   name="departureDate"
                   type="date"
-                  min={todayStr}
+                  min={todayStr || undefined}
                   required
                   value={departureDate}
-                  onChange={(event) => setDepartureDate(event.target.value)}
+                  onChange={(event) => {
+                    setDepartureDate(event.target.value);
+                    markTouched("departureDate");
+                  }}
                   onBlur={() => markTouched("departureDate")}
                   aria-invalid={shouldShowError("departureDate") ? "true" : "false"}
                   aria-describedby={
@@ -394,8 +422,8 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                   }
                 />
 
-                {/* Live Schedule Status Feedback */}
-                {parsedDate && parsedDate.status === "monday-off" && (
+                {/* Unified Live Schedule & Error Feedback (single unique error id) */}
+                {shouldShowError("departureDate") ? (
                   <p
                     id="booking-date-error"
                     role="alert"
@@ -405,51 +433,37 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                       className="mt-0.5 size-4 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{parsedDate.scheduleMessage}</span>
+                    <span>{errors.departureDate}</span>
                   </p>
-                )}
-
-                {parsedDate && parsedDate.status === "fixed-weekend" && (
-                  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-jade/30 bg-jade/8 p-2.5 text-xs text-jade">
-                    <CheckCircle2
-                      className="mt-0.5 size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong>{parsedDate.formattedVi}:</strong>{" "}
-                      {parsedDate.scheduleMessage}
-                    </span>
-                  </p>
-                )}
-
-                {parsedDate && parsedDate.status === "flexible-weekday" && (
-                  <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-brass/45 bg-sand/70 p-2.5 text-xs text-earth">
-                    <Info
-                      className="mt-0.5 size-4 shrink-0 text-brass"
-                      aria-hidden="true"
-                    />
-                    <span>
-                      <strong className="text-ink">
-                        {parsedDate.formattedVi}:
-                      </strong>{" "}
-                      {parsedDate.scheduleMessage}
-                    </span>
-                  </p>
-                )}
-
-                {shouldShowError("departureDate") &&
-                  parsedDate?.status !== "monday-off" && (
-                    <p
-                      id="booking-date-error"
-                      className="mt-2 flex items-start gap-1.5 text-xs font-medium text-lacquer"
-                    >
-                      <AlertTriangle
-                        className="mt-0.5 size-3.5 shrink-0"
+                ) : (
+                  parsedDate &&
+                  !isPastDate &&
+                  (parsedDate.status === "fixed-weekend" ? (
+                    <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-jade/30 bg-jade/8 p-2.5 text-xs text-jade">
+                      <CheckCircle2
+                        className="mt-0.5 size-4 shrink-0"
                         aria-hidden="true"
                       />
-                      <span>{errors.departureDate}</span>
+                      <span>
+                        <strong>{parsedDate.formattedVi}:</strong>{" "}
+                        {parsedDate.scheduleMessage}
+                      </span>
                     </p>
-                  )}
+                  ) : parsedDate.status === "flexible-weekday" ? (
+                    <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-brass/45 bg-sand/70 p-2.5 text-xs text-earth">
+                      <Info
+                        className="mt-0.5 size-4 shrink-0 text-brass"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <strong className="text-ink">
+                          {parsedDate.formattedVi}:
+                        </strong>{" "}
+                        {parsedDate.scheduleMessage}
+                      </span>
+                    </p>
+                  ) : null)
+                )}
               </div>
 
               {/* Trip Slot */}
@@ -750,6 +764,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                     name="fullName"
                     type="text"
                     autoComplete="name"
+                    maxLength={100}
                     required
                     value={fullName}
                     onChange={(event) => setFullName(event.target.value)}
@@ -800,6 +815,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                     name="phone"
                     type="tel"
                     autoComplete="tel"
+                    maxLength={20}
                     required
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
@@ -850,6 +866,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                     name="email"
                     type="email"
                     autoComplete="email"
+                    maxLength={120}
                     required
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
@@ -892,6 +909,7 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
                     id="booking-note"
                     name="note"
                     rows={3}
+                    maxLength={500}
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
                     placeholder="Ví dụ: Đi cùng người cao tuổi, muốn ngồi gần nhau tại Tầng xép..."

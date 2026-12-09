@@ -1,9 +1,7 @@
 import {
-  ASSET_BASE_PATH,
   ITINERARY_STEPS,
   OFFICIAL_CHANNELS,
   POLICY_ACCORDION_ITEMS,
-  ROUTE_STATIONS,
   SITE_BRAND,
   TICKET_TIERS,
 } from "@/data/trainData";
@@ -12,7 +10,6 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
   OFFICIAL_CHANNELS.websiteUrl;
 
-export const OG_IMAGE_PATH = `${ASSET_BASE_PATH}/images/og-hanoi-train.png`;
 export const OG_IMAGE_ABSOLUTE_URL = `${SITE_URL}/images/og-hanoi-train.png`;
 
 export const SEO_COPY = {
@@ -77,7 +74,7 @@ export function buildHomeJsonLd() {
         },
         itinerary: {
           "@type": "ItemList",
-          numberOfItems: ROUTE_STATIONS.length,
+          numberOfItems: ITINERARY_STEPS.length,
           itemListElement: ITINERARY_STEPS.map((step) => ({
             "@type": "ListItem",
             position: step.stepNumber,

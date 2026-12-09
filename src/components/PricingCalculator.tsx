@@ -103,7 +103,13 @@ export function PricingCalculator({
       syncedAt: Date.now(),
     });
     const bookingEl = document.getElementById("booking");
-    bookingEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bookingEl?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
   };
 
   return (
@@ -350,12 +356,14 @@ export function PricingCalculator({
                   />
                   <div>
                     <p className="font-semibold text-lacquer">
-                      Lưu ý quy định trẻ em dưới 3 tuổi vượt quá số người lớn
+                      {breakdown.adultsCount + breakdown.seniorsCount === 0
+                        ? "Trẻ em dưới 3 tuổi cần có người lớn đi kèm"
+                        : "Lưu ý quy định trẻ em dưới 3 tuổi vượt quá số người lớn đi kèm"}
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-earth">
                       Chính sách miễn vé áp dụng tối đa{" "}
                       <strong className="font-semibold text-ink">
-                        1 trẻ dưới 3 tuổi / 1 người lớn
+                        1 trẻ dưới 3 tuổi / 1 người lớn đi kèm
                       </strong>{" "}
                       ngồi chung. Hiện có{" "}
                       <strong className="font-semibold tabular-nums text-ink">
@@ -478,7 +486,11 @@ export function PricingCalculator({
               <button
                 type="button"
                 onClick={handleTransferClick}
-                disabled={breakdown.totalSeatedPassengers === 0}
+                disabled={
+                  breakdown.totalSeatedPassengers === 0 ||
+                  (breakdown.infantsCount > 0 &&
+                    breakdown.adultsCount + breakdown.seniorsCount === 0)
+                }
                 className="motion-press mt-6 inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-lacquer px-5 py-3 text-sm font-semibold text-ivory shadow-xs hover:bg-lacquer-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
               >
                 <span>Chuyển sang đặt vé</span>

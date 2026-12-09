@@ -2,21 +2,37 @@ import { TICKET_TIERS } from "@/data/trainData";
 import type {
   PassengerCounts,
   PriceBreakdown,
+  TicketTier,
   TicketTierId,
 } from "@/types";
 
 export const MAX_PASSENGERS_PER_GROUP = 44;
 
-export function clampPassengerCount(value: number, max = MAX_PASSENGERS_PER_GROUP): number {
+const FALLBACK_TIER: TicketTier = {
+  id: "standard-floor-1",
+  name: "Toa thường — Tầng 1",
+  carriageScope: "Ô Cầu Dền, Ô Quan Chưởng, Ô Cầu Giấy, Ô Đống Mác",
+  deckScope: "Tầng 1",
+  priceVnd: 550_000,
+  isVip: false,
+  highlight: "Lựa chọn tiết kiệm nhất",
+};
+
+export function clampPassengerCount(
+  value: number,
+  max = MAX_PASSENGERS_PER_GROUP,
+): number {
   if (!Number.isFinite(value) || Number.isNaN(value)) {
     return 0;
   }
   return Math.max(0, Math.min(max, Math.floor(value)));
 }
 
-export function getTicketTierById(tierId: TicketTierId) {
+export function getTicketTierById(tierId: TicketTierId): TicketTier {
   return (
-    TICKET_TIERS.find((tier) => tier.id === tierId) ?? TICKET_TIERS[0]!
+    TICKET_TIERS.find((tier) => tier.id === tierId) ??
+    TICKET_TIERS[0] ??
+    FALLBACK_TIER
   );
 }
 
@@ -25,7 +41,8 @@ export function getTicketTierById(tierId: TicketTierId) {
  * - Người lớn: 100% giá vé
  * - Trẻ em từ 3 đến dưới 8 tuổi: Giảm 10% (495.000đ - 675.000đ)
  * - Công dân VN từ 60 tuổi, người khuyết tật, thương binh, đối tượng chính sách: Giảm 5% (522.500đ - 712.500đ)
- * - Trẻ em dưới 3 tuổi: Miễn vé ngồi chung tối đa 1 trẻ / 1 người lớn; từ trẻ thứ 2 vượt quá số người lớn tính giá vé thông thường (100%)
+ * - Trẻ em dưới 3 tuổi: Miễn vé ngồi chung tối đa 1 trẻ / 1 người lớn đi kèm (gồm người lớn tiêu chuẩn & người cao tuổi ≥60);
+ *   từ trẻ thứ 2 vượt quá số người lớn đi kèm tính giá vé thông thường (100%).
  */
 export function calculateTicketEstimate(
   tierId: TicketTierId,
@@ -46,8 +63,10 @@ export function calculateTicketEstimate(
   const childrenTotalVnd = childrenCount * childUnitPriceVnd;
   const seniorsTotalVnd = seniorsCount * seniorUnitPriceVnd;
 
-  const freeInfantsCount = Math.min(infantsCount, adultsCount);
-  const paidInfantsCount = Math.max(0, infantsCount - adultsCount);
+  // Người lớn đi kèm hợp lệ cho trẻ <3 tuổi gồm cả hành khách tiêu chuẩn và người cao tuổi ≥60
+  const accompanyingAdultsCount = adultsCount + seniorsCount;
+  const freeInfantsCount = Math.min(infantsCount, accompanyingAdultsCount);
+  const paidInfantsCount = Math.max(0, infantsCount - accompanyingAdultsCount);
   const paidInfantsTotalVnd = paidInfantsCount * unitPriceVnd;
 
   const totalSeatedPassengers =
@@ -83,7 +102,10 @@ export function calculateTicketEstimate(
   };
 }
 
-export type DateScheduleStatus = "fixed-weekend" | "monday-off" | "flexible-weekday";
+export type DateScheduleStatus =
+  | "fixed-weekend"
+  | "monday-off"
+  | "flexible-weekday";
 
 export interface ParsedDepartureDate {
   dateStr: string;
@@ -107,7 +129,9 @@ const DAY_NAMES_VI = [
 /**
  * Phân tích chuỗi YYYY-MM-DD theo lịch địa phương (không bị lệch múi giờ UTC).
  */
-export function inspectDepartureDate(dateStr: string): ParsedDepartureDate | null {
+export function inspectDepartureDate(
+  dateStr: string,
+): ParsedDepartureDate | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
   if (!match) {
     return null;
@@ -182,4 +206,15 @@ export function getTodayLocalDateString(): string {
   const month = String(now.getMonth() + 1).padStart(2, "0");
   const day = String(now.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+
+export function generateBookingReferenceCode(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    const num = 100000 + ((buf[0] ?? 0) % 900000);
+    return `HNT-${num}`;
+  }
+  const fallbackNum = Math.floor(100000 + Math.random() * 900000);
+  return `HNT-${fallbackNum}`;
 }
