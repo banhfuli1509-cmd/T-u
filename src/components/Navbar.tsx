@@ -5,7 +5,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-brass/30 bg-ivory/95 backdrop-blur-md">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 lg:flex-nowrap lg:py-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2 lg:flex-nowrap lg:gap-y-2 lg:py-4">
           {/* Brand Logo */}
           <a
             href="#top"
@@ -43,14 +43,14 @@ export function Navbar() {
           {/* Single semantic navigation landmark across mobile & desktop */}
           <nav
             aria-label="Điều hướng chính"
-            className="order-3 w-full border-t border-brass/25 pt-2 lg:order-2 lg:w-auto lg:border-t-0 lg:pt-0"
+            className="order-3 w-full border-t border-brass/25 pt-1 lg:order-2 lg:w-auto lg:border-t-0 lg:pt-0"
           >
             <ul className="flex flex-wrap items-center justify-between gap-x-1 gap-y-1 sm:justify-center sm:gap-x-2 lg:gap-x-6">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    className="inline-flex min-h-11 items-center rounded-md px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:text-lacquer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:text-sm"
+                    className="inline-flex min-h-11 items-center rounded-md px-1.5 py-1.5 text-xs font-medium text-ink transition-colors hover:text-lacquer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer sm:px-2.5 sm:text-sm"
                   >
                     {item.label}
                   </a>

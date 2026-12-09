@@ -33,7 +33,7 @@ export function Hero() {
 
             <h1
               id="hero-heading"
-              className="mt-5 font-serif text-4xl leading-[1.14] font-bold tracking-tight text-ink sm:text-5xl lg:text-[3.35rem]"
+              className="mt-5 font-serif text-4xl leading-[1.14] font-bold tracking-tight text-balance text-ink sm:text-5xl lg:text-[3.35rem]"
             >
               {SITE_BRAND.vietnameseName}
             </h1>

@@ -106,7 +106,7 @@ export function Footer() {
                   <span className="block text-xs text-ivory/60">Hotline</span>
                   <a
                     href={OFFICIAL_CHANNELS.hotlineHref}
-                    className="font-semibold tabular-nums text-ivory underline decoration-brass/60 underline-offset-4 hover:text-brass"
+                    className="inline-flex min-h-11 items-center font-semibold tabular-nums text-ivory underline decoration-brass/60 underline-offset-4 hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                   >
                     {OFFICIAL_CHANNELS.hotlineDisplay}
                   </a>

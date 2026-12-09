@@ -53,7 +53,7 @@ export function ItinerarySection() {
                   {station}
                 </span>
                 {index < ROUTE_STATIONS.length - 1 && (
-                  <span aria-hidden="true" className="font-bold text-brass">
+                  <span aria-hidden="true" className="font-bold text-lacquer">
                     →
                   </span>
                 )}

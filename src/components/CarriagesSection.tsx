@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import Image from "next/image";
 import {
@@ -27,6 +27,31 @@ interface CarriagesSectionProps {
 export function CarriagesSection({ onQuickSelect }: CarriagesSectionProps) {
   const [activeId, setActiveId] = useState<CarriageId>("o-cau-den");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tablistRef = useRef<HTMLDivElement>(null);
+
+  // Keep the selected tab inside the single-row scrollable tab strip (scrolls only the strip, never the page)
+  useEffect(() => {
+    const list = tablistRef.current;
+    const index = CARRIAGES.findIndex((item) => item.id === activeId);
+    const tab = tabRefs.current[index];
+    if (!list || !tab) return;
+
+    const listRect = list.getBoundingClientRect();
+    const tabRect = tab.getBoundingClientRect();
+    const edge = 16; // keep a small gutter so the selected tab is never flush against the strip edge
+    let delta = 0;
+    if (tabRect.left < listRect.left + edge) {
+      delta = tabRect.left - listRect.left - edge;
+    } else if (tabRect.right > listRect.right - edge) {
+      delta = tabRect.right - listRect.right + edge;
+    }
+    if (delta !== 0) {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      list.scrollBy({ left: delta, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+  }, [activeId]);
 
   const activeIndex = Math.max(
     0,
@@ -115,11 +140,12 @@ export function CarriagesSection({ onQuickSelect }: CarriagesSectionProps) {
           </p>
         </div>
 
-        {/* Accessible Interactive Tabs (WAI-ARIA APG) */}
+        {/* Accessible Interactive Tabs (WAI-ARIA APG) — one scrollable row, never wrapped */}
         <div
+          ref={tablistRef}
           role="tablist"
           aria-label="Danh sách 5 toa tàu Cửa Ô"
-          className="mt-8 flex flex-wrap items-center gap-2.5 border-y border-brass/30 py-4"
+          className="tab-scroller mt-8 flex flex-nowrap snap-x snap-proximity scroll-px-4 items-center gap-2.5 overflow-x-auto overscroll-x-contain border-y border-brass/30 px-1.5 py-4"
         >
           {CARRIAGES.map((carriage, index) => {
             const isSelected = carriage.id === activeCarriage.id;
@@ -141,8 +167,8 @@ export function CarriagesSection({ onQuickSelect }: CarriagesSectionProps) {
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
                 className={
                   isSelected
-                    ? "motion-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border-2 border-brass bg-lacquer px-4 py-2 text-sm font-semibold text-ivory shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
-                    : "motion-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-brass/40 bg-sand/75 px-4 py-2 text-sm font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                    ? "motion-press relative inline-flex min-h-11 flex-none cursor-pointer snap-start items-center gap-2 rounded-lg border border-lacquer bg-lacquer px-4 py-2 text-sm font-semibold whitespace-nowrap text-ivory shadow-xs after:pointer-events-none after:absolute after:inset-x-3 after:bottom-1 after:border-b-[3px] after:border-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                    : "motion-press relative inline-flex min-h-11 flex-none cursor-pointer snap-start items-center gap-2 rounded-lg border border-brass/40 bg-sand/75 px-4 py-2 text-sm font-semibold whitespace-nowrap text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
                 }
               >
                 {isCarriageVip && (

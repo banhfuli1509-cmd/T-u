@@ -994,8 +994,8 @@ export function BookingForm({
           {/* Side Column: Official Booking Channels */}
           <aside className="flex flex-col gap-6 lg:col-span-4">
             <div className="rounded-xl border border-brass/40 bg-lacquer p-6 text-ivory">
-              <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-brass uppercase">
-                <ShieldCheck className="size-4" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-sand uppercase">
+                <ShieldCheck className="size-4 text-brass" aria-hidden="true" />
                 <span>Kênh đặt vé chính thức</span>
               </div>
               <h3 className="mt-2 font-serif text-2xl font-bold">
@@ -1020,17 +1020,17 @@ export function BookingForm({
                       href={OFFICIAL_CHANNELS.bookingPortalUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass"
+                      className="inline-flex min-h-11 items-center font-semibold text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                     >
                       {OFFICIAL_CHANNELS.bookingPortalLabel}
                     </a>
-                    <p className="mt-1 text-xs text-ivory/80">
-                      Trang thông tin:{" "}
+                    <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-ivory/80">
+                      <span>Trang thông tin:</span>
                       <a
                         href={OFFICIAL_CHANNELS.websiteUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="underline decoration-brass/60 underline-offset-2 hover:text-brass"
+                        className="inline-flex min-h-11 items-center underline decoration-brass/60 underline-offset-2 hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                       >
                         {OFFICIAL_CHANNELS.websiteLabel}
                       </a>
@@ -1047,7 +1047,7 @@ export function BookingForm({
                     <p className="text-xs text-ivory/70">Hotline hỗ trợ</p>
                     <a
                       href={OFFICIAL_CHANNELS.hotlineHref}
-                      className="font-semibold tabular-nums text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass"
+                      className="inline-flex min-h-11 items-center font-semibold tabular-nums text-ivory underline decoration-brass/70 underline-offset-4 hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                     >
                       {OFFICIAL_CHANNELS.hotlineDisplay}
                     </a>
@@ -1070,18 +1070,17 @@ export function BookingForm({
                   </div>
                 </li>
               </ul>
-              <p className="mt-4 border-t border-brass/30 pt-3.5 text-xs leading-relaxed text-ivory/85">
-                Tránh kênh mạo danh — xem{" "}
+              <div className="mt-4 border-t border-brass/30 pt-3.5 text-xs leading-relaxed text-ivory/85">
+                <p>Tránh kênh mạo danh — xem cảnh báo chính thức:</p>
                 <a
                   href={OFFICIAL_CHANNELS.antiScamNoticeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-ivory underline decoration-brass underline-offset-2 hover:text-brass"
+                  className="inline-flex min-h-11 items-center font-semibold text-ivory underline decoration-brass underline-offset-2 hover:text-brass focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
                 >
                   Cảnh báo kênh giả mạo chính thức trên hanoitrain.vn
                 </a>
-                .
-              </p>
+              </div>
             </div>
 
             <div className="rounded-xl border border-brass/35 bg-ivory p-6">

@@ -44,6 +44,14 @@
 html {
   background-color: var(--bg-ivory);
   color: var(--ink);
+  /* Sticky header offset so #carriages/#itinerary/#pricing/#booking/#policy headings are never hidden under it */
+  scroll-padding-top: 8rem;
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: 6rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -176,6 +184,13 @@ body {
   .scroll-progress-rail {
     display: none;
   }
+}
+
+/* Single-row scrollable tab strip (tabs must not wrap): the next tab peeks in as the scroll cue,
+   and a thin brass scrollbar helps mouse users when the strip overflows. */
+.tab-scroller {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(197 155 95 / 0.7) transparent;
 }
 
 /* Accessible native <details> accordion styling & progressive animation */
