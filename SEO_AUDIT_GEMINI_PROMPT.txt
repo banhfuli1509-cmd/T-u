@@ -1,0 +1,76 @@
+TÓM TẮT RÀ SOÁT REPOSITORY VÀ PROMPT CHO GEMINI CLI
+Repository: banhfuli1509-cmd/T-u
+Nhánh mặc định được kiểm tra: main
+Ngày rà soát theo ngữ cảnh: 2026-12-09
+
+MỤC ĐÍCH
+Tài liệu này tóm tắt việc đọc mã nguồn website The Hanoi Train trong repository, đối chiếu với các nguồn công khai về Hanoi Train/5 Cửa Ô, và cung cấp prompt để Gemini CLI tiếp tục công việc. Đây là rà soát mã nguồn, không phải báo cáo kiểm thử production. Không có thay đổi mã ứng dụng nào được thực hiện trong lần rà soát này.
+
+1. PHẠM VI VÀ BẰNG CHỨNG ĐÃ ĐỌC
+- Framework: Next.js 15 App Router, React 19, TypeScript strict, Tailwind CSS, lucide-react.
+- Các file trọng tâm đã đọc: package.json, tsconfig.json, next.config.ts, src/app/layout.tsx, src/app/page.tsx, src/data/trainData.ts, các component Hero, Navbar, CarriagesSection, ItinerarySection, PricingCalculator, BookingForm, PolicyFaq, Footer; AGENTS.md, SPEC.md, tau_di_san_ha_noi_5_cua_o.txt.
+- Mã nguồn hiện xây dựng một landing page có phần giới thiệu, 5 toa, hành trình/lịch, giá vé, bộ tính giá, biểu mẫu yêu cầu giữ chỗ, chính sách và thông tin liên hệ.
+- Metadata hiện có title và description tiếng Việt. Chưa xác nhận canonical, Open Graph, robots.txt hoặc sitemap.xml trong phạm vi danh sách file đã xem.
+- Ảnh hero khai báo priority/fetchPriority và tỷ lệ khung hình; ảnh toa lazy-load. Có responsive classes và hỗ trợ reduced motion trong CSS.
+- BookingForm xử lý ở client, dựng tóm tắt và modal tham khảo rồi hướng người dùng sang website/hotline/quầy chính thức. Chưa thấy trong mã đã đọc việc gửi dữ liệu tới API, lưu đơn hoặc xử lý thanh toán.
+- trainData.ts là nguồn dữ liệu cấu trúc cho tên toa, giờ, giá, ưu đãi, hành trình, thông tin vận hành và các kênh liên hệ. Cần xác nhận tính hiện hành trước khi dùng làm thông tin công khai.
+
+2. ƯU ĐIỂM
+- Landing page đã bao phủ nhiều câu hỏi trước khi mua: trải nghiệm, toa, tuyến, lịch, giá, ưu đãi, chính sách, thủ tục.
+- Dữ liệu nội dung được tập trung, dễ rà soát và cập nhật hơn việc hardcode rải rác.
+- CTA, công cụ ước tính và đồng bộ lựa chọn sang form tạo được một hành trình tìm hiểu đến yêu cầu đặt chỗ.
+- Có cấu trúc semantic và một số hỗ trợ accessibility/responsive trong source.
+- Có thể cải tiến trong cấu trúc hiện tại mà chưa cần đổi URL hoặc viết lại toàn bộ.
+
+3. NHƯỢC ĐIỂM / KHOẢNG CẦN XÁC MINH
+- Nội dung tập trung trên một landing page; các trang công khai được tìm thấy trong tìm kiếm gợi ý thêm trang hành trình, bài viết/cập nhật, nội dung đa ngôn ngữ và cổng booking. Đây là hướng tham khảo, không phải căn cứ khẳng định mọi domain thuộc cùng hệ thống.
+- Form hiện không phải xác nhận vé hay booking server-side theo source đã xem. Nội dung sau submit cần nói rõ chỉ là tóm tắt/yêu cầu, chưa phải vé xác nhận; phải kiểm tra đích đến và cách xử lý dữ liệu cá nhân.
+- Chưa xác nhận hostname triển khai của repository. hanoitrain.vn xuất hiện như kênh chính thức trong dữ liệu dự án, nhưng không đủ bằng chứng để coi là hostname hosting của repo.
+- Chưa xác nhận canonical, robots, sitemap, HTTP status, redirect, URL params, structured data trong HTML đã render, Search Console hoặc analytics.
+- Chưa chạy build, typecheck, lint, Lighthouse, PageSpeed, kiểm thử 375px hoặc đo Core Web Vitals. Không có số liệu LCP/INP/CLS để kết luận hiệu năng.
+
+4. ĐỀ XUẤT ƯU TIÊN
+P1 — Trước hết xác minh với chủ dự án hostname thực tế, kênh booking chính thức, nội dung form và dữ liệu giá/lịch/chính sách. Sau khi xác nhận hostname mới cấu hình metadataBase, canonical, Open Graph, robots.txt và sitemap.xml. Không tự suy ra hostname từ domain có trong dữ liệu kênh bán.
+P1 — Làm rõ giao diện form: đây là tóm tắt/yêu cầu, chưa phải đặt vé hoàn tất; kiểm tra đường dẫn CTA tới kênh chính thức và xử lý dữ liệu cá nhân. Không thay đổi logic booking nếu chưa được phê duyệt.
+P2 — Kiểm thử mobile 375px, các liên kết neo, tabs, calculator, form/modal và trạng thái lỗi. Chạy npm run lint, npm run typecheck, npm run build nếu có môi trường và dependency; ghi kết quả thật.
+P2 — Đo CWV sau deploy (LCP, INP, CLS) và ghi URL, thời gian, công cụ/nguồn, thiết bị hoặc dữ liệu field/lab. Không bịa chỉ số.
+P2 — Dùng Search Console/analytics hoặc nghiên cứu từ khóa có số liệu trước khi quyết định tách landing page thành các trang SEO riêng. Không đổi URL công khai khi chưa có mapping và redirect được duyệt.
+
+Nhóm ý định tìm kiếm gợi ý để nghiên cứu, chưa có số liệu volume:
+- Tìm hiểu tàu Hà Nội 5 Cửa Ô / tàu di sản Hà Nội -> trang giới thiệu.
+- Lịch chạy, tuyến Hà Nội–Bắc Ninh -> nội dung hành trình.
+- Giá vé, ưu đãi, chính sách -> nội dung giá và chính sách.
+- Trải nghiệm toa, Đền Đô, Quan họ -> nội dung toa/hành trình.
+- Đặt vé -> CTA đến kênh booking đã xác minh.
+
+5. SO SÁNH THAM KHẢO VỚI CÁC TRANG CÔNG KHAI
+Các kết quả tìm kiếm web trước đó trả về các nội dung về trang hành trình, bài viết/tin, booking và phiên bản tiếng Anh liên quan Hanoi Train/5 Cửa Ô. Chỉ xem đây là cảm hứng về phân loại nội dung, cập nhật thông tin, bằng chứng trải nghiệm và luồng đi đến booking. Không sao chép nguyên văn, không mặc định các domain liên quan là cùng chủ sở hữu, và không dùng làm bằng chứng hostname triển khai của repository.
+
+6. PROMPT DÀNH CHO GEMINI CLI
+--- BẮT ĐẦU PROMPT ---
+Bạn đang làm việc trong repository banhfuli1509-cmd/T-u (Next.js App Router, TypeScript strict, Tailwind). Hãy đọc toàn bộ AGENTS.md, SPEC.md và tau_di_san_ha_noi_5_cua_o.txt trước khi sửa bất kỳ file nào. Dùng mã nguồn hiện tại làm cơ sở; không bịa dữ liệu và không sao chép nguyên văn từ website tham khảo.
+
+Mục tiêu: cải thiện website theo hướng SEO, mobile và chuyển đổi dựa trên bằng chứng, bảo toàn luồng nghiệp vụ và URL công khai hiện tại.
+
+Trước khi sửa:
+1. Xác nhận nhánh hiện tại, git status và các thay đổi đang có; tuyệt đối không ghi đè công việc chưa commit của người khác.
+2. Đọc cấu trúc route hiện tại, metadata, nội dung form, dữ liệu nguồn và các kênh liên hệ.
+3. Nếu chưa xác nhận được hostname triển khai, KHÔNG tự đặt canonical, metadataBase hoặc URL sitemap theo hanoitrain.vn hay domain khác. Báo rõ đây là thông tin cần chủ dự án xác nhận.
+4. Phân biệt tóm tắt yêu cầu giữ chỗ phía client với đặt vé/thanh toán thực. Không tuyên bố khách đã đặt vé thành công nếu backend không xác nhận.
+
+Chỉ thực hiện phần cải tiến SEO/mobile/conversion đã được giao và không mở rộng phạm vi sang đổi thương hiệu, thay giá/lịch/chính sách, thêm luồng giao dịch, thay đổi URL, thêm dependency nặng hoặc đổi nhà cung cấp. Ưu tiên thay đổi nhỏ, có bằng chứng và kiểm tra được. Nếu cần tạo trang mới, đổi URL, thêm tracking, thu thập/gửi dữ liệu cá nhân, hoặc thay logic booking, hãy dừng và trình bày đề xuất chờ chủ dự án duyệt.
+
+Yêu cầu khi triển khai:
+- Bảo toàn dữ liệu và luồng nghiệp vụ hiện có; so sánh mọi giá, lịch, thông tin toa/kênh liên hệ với tau_di_san_ha_noi_5_cua_o.txt và trainData.ts.
+- Giữ H1 duy nhất và có ý nghĩa; tối ưu title/description có căn cứ. Chỉ thêm canonical/Open Graph/sitemap sau khi hostname được xác nhận.
+- Chỉ thêm robots/sitemap đúng với route công khai thực sự tồn tại. Không đưa dữ liệu cá nhân hoặc trang xác nhận giao dịch vào sitemap. Không dùng noindex để thay thế xác thực.
+- Kiểm tra liên kết nội bộ và responsive ở viewport 375px trở lên; lưu ý ảnh hero, font, layout shift, tabs, form và modal.
+- Không tuyên bố đã cải thiện Core Web Vitals nếu chưa đo. Nếu không có Lighthouse/production/Search Console, nêu rõ chưa đo và liệt kê bước cần làm.
+
+Kiểm thử trước khi báo cáo: chạy npm run lint, npm run typecheck, npm run build nếu môi trường cho phép. Ghi chính xác lệnh và kết quả; không bịa kết quả. Báo cáo file thay đổi, mục đích, nội dung nào cần chủ dự án xác nhận, kiểm thử đã chạy/chưa chạy và rủi ro còn lại.
+
+AN TOÀN GIT/PUSH: AGENTS.md của repository yêu cầu cấm git push/deploy cho đến khi người dùng nhập chính xác từ khóa DUYỆT PUSH trong phiên làm việc hiện tại. Vì vậy, không push và không deploy chỉ dựa trên prompt này. Có thể chuẩn bị thay đổi và báo cáo/commit cục bộ nếu phù hợp với chỉ dẫn dự án; trước mọi push/deploy phải dừng chờ chủ dự án gửi đúng cụm DUYỆT PUSH trong chính phiên làm việc đó. Không dùng --force, không reset --hard, không clean -fd.
+--- KẾT THÚC PROMPT ---
+
+GHI CHÚ PHÊ DUYỆT
+Tệp này là bản tóm tắt và prompt giao việc. Nó không phải phê duyệt sửa mã ứng dụng, triển khai hoặc push. Tất cả kết quả kiểm thử và thông tin domain cần được Gemini/chủ dự án xác minh lại tại thời điểm thực hiện.
