@@ -151,8 +151,16 @@ export interface PriceBreakdown {
 
 export interface CalculatorTransferPayload {
   tierId: TicketTierId;
+  carriageId?: CarriageId;
   passengers: PassengerCounts;
   syncedAt: number;
+}
+
+export interface CarriageQuickSelectPayload {
+  carriageId: CarriageId;
+  tierId: TicketTierId;
+  target: "pricing" | "booking";
+  selectedAt: number;
 }
 
 export interface BookingSummary {

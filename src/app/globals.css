@@ -9,6 +9,23 @@
   --jade: #2e4a3b;
   --ink: #1f1d1a;
   --muted-earth: #5c564e;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Restrained Framer-style spring curve via native CSS linear() */
+  --ease-spring: linear(
+    0,
+    0.009,
+    0.035 2.1%,
+    0.141 4.4%,
+    0.723 12.9%,
+    0.938 16.7%,
+    1.017,
+    1.041 21.8%,
+    1.045 24.4%,
+    1.012 33.1%,
+    0.996 42.1%,
+    1.001 55.6%,
+    1
+  );
 }
 
 @theme inline {
@@ -25,23 +42,13 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--bg-ivory);
   color: var(--ink);
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    scroll-behavior: smooth;
   }
 }
 
@@ -58,30 +65,118 @@ body {
   border-color: rgb(197 155 95 / 0.3);
 }
 
-/* Restrained GPU-only micro-interactions (~140ms) */
+/* Non-motion color/border feedback stays responsive even under reduced motion */
+.motion-press {
+  transition:
+    background-color 140ms ease-out,
+    border-color 140ms ease-out,
+    color 140ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.motion-card {
+  transition:
+    border-color 180ms ease-out,
+    box-shadow 220ms ease-out;
+}
+
+.motion-card:hover {
+  box-shadow:
+    0 10px 28px -12px rgb(31 29 26 / 0.14),
+    0 2px 8px -2px rgb(197 155 95 / 0.22);
+}
+
+/* Spatial motion & physics-based easing opt-in (prefers-reduced-motion: no-preference) */
 @media (prefers-reduced-motion: no-preference) {
   .motion-press {
+    /* Fallback smooth curve before native linear() spring override */
     transition:
-      transform 140ms ease-out,
+      transform 260ms var(--ease-editorial),
       opacity 140ms ease-out,
       background-color 140ms ease-out,
       border-color 140ms ease-out,
-      color 140ms ease-out;
+      color 140ms ease-out,
+      box-shadow 180ms ease-out;
   }
 
   .motion-press:active {
-    transform: scale(0.985);
+    transform: scale(0.975);
+    transition-duration: 110ms;
+    transition-timing-function: ease-out;
   }
 
   .motion-card {
     transition:
-      transform 140ms ease-out,
-      border-color 140ms ease-out,
-      box-shadow 140ms ease-out;
+      transform 340ms var(--ease-editorial),
+      border-color 180ms ease-out,
+      box-shadow 220ms ease-out;
+    transition-timing-function: var(--ease-spring), ease-out, ease-out;
   }
 
   .motion-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+  }
+
+  /* Framer-style smooth tab panel enter */
+  @keyframes editorial-panel-enter {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .panel-enter {
+    animation: editorial-panel-enter 260ms var(--ease-editorial) both;
+  }
+
+  /* GPU-composited scroll reading progress rail (zero JS scroll listeners) */
+  @supports (animation-timeline: scroll()) {
+    @keyframes scroll-progress-scale {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scroll-progress-rail {
+      transform-origin: 0% 50%;
+      transform: scaleX(0);
+      animation: scroll-progress-scale auto linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  /* Decorative scroll-driven editorial entry reveal (progressive enhancement) */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes editorial-scroll-reveal {
+      from {
+        opacity: 0.15;
+        transform: translateY(20px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .scroll-reveal {
+      animation: editorial-scroll-reveal auto linear backwards;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+
+/* Hide scroll progress rail cleanly when Scroll-Driven Animations are unsupported */
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress-rail {
+    display: none;
   }
 }
 
@@ -115,18 +210,18 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .policy-accordion details > summary .policy-chevron {
-    transition: transform 180ms ease-out;
+    transition: transform 220ms var(--ease-editorial);
   }
 
   .policy-accordion details::details-content {
     transition: block-size, content-visibility, display;
-    transition-duration: 240ms;
-    transition-timing-function: ease-in-out;
+    transition-duration: 260ms;
+    transition-timing-function: var(--ease-editorial);
     transition-behavior: allow-discrete;
   }
 }
 
-/* Native modal <dialog> scroll containment & Indochine backdrop */
+/* Native modal <dialog> scroll containment, Indochine backdrop & top-layer motion */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -135,6 +230,30 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: rgb(31 29 26 / 0.62);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  dialog:modal {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+    transition:
+      opacity 220ms var(--ease-editorial),
+      transform 260ms var(--ease-editorial),
+      display 220ms,
+      overlay 220ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog[open]:modal {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog[open]:modal {
+      opacity: 0;
+      transform: translateY(12px) scale(0.975);
+    }
+  }
+}

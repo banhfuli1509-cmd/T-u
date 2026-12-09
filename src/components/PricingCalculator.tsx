@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowDownRight,
@@ -26,11 +26,14 @@ import {
 } from "@/lib/pricing";
 import type {
   CalculatorTransferPayload,
+  CarriageId,
+  CarriageQuickSelectPayload,
   PassengerCounts,
   TicketTierId,
 } from "@/types";
 
 interface PricingCalculatorProps {
+  quickSelection?: CarriageQuickSelectPayload | null;
   onTransferToBooking?: (payload: CalculatorTransferPayload) => void;
 }
 
@@ -74,15 +77,25 @@ const PASSENGER_ROWS: PassengerRowConfig[] = [
 ];
 
 export function PricingCalculator({
+  quickSelection,
   onTransferToBooking,
 }: PricingCalculatorProps) {
   const [tierId, setTierId] = useState<TicketTierId>("standard-floor-1");
+  const [preferredCarriageId, setPreferredCarriageId] = useState<
+    CarriageId | undefined
+  >(undefined);
   const [passengers, setPassengers] = useState<PassengerCounts>({
     adults: 2,
     children: 0,
     seniors: 0,
     infants: 0,
   });
+
+  useEffect(() => {
+    if (!quickSelection) return;
+    setTierId(quickSelection.tierId);
+    setPreferredCarriageId(quickSelection.carriageId);
+  }, [quickSelection]);
 
   const breakdown = useMemo(
     () => calculateTicketEstimate(tierId, passengers),
@@ -99,6 +112,7 @@ export function PricingCalculator({
   const handleTransferClick = () => {
     onTransferToBooking?.({
       tierId,
+      carriageId: tierId === "vip-all" ? "o-cho-dua" : preferredCarriageId,
       passengers: { ...passengers },
       syncedAt: Date.now(),
     });
@@ -144,8 +158,8 @@ export function PricingCalculator({
               key={tier.id}
               className={
                 tier.isVip
-                  ? "motion-card flex flex-col justify-between rounded-xl border-2 border-brass bg-lacquer p-6 text-ivory shadow-sm"
-                  : "motion-card flex flex-col justify-between rounded-xl border border-brass/35 bg-sand/65 p-6 text-ink"
+                  ? "scroll-reveal motion-card flex flex-col justify-between rounded-xl border-2 border-brass bg-lacquer p-6 text-ivory shadow-sm"
+                  : "scroll-reveal motion-card flex flex-col justify-between rounded-xl border border-brass/35 bg-sand/65 p-6 text-ink"
               }
             >
               <div>

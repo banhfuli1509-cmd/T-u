@@ -107,7 +107,7 @@ export function Hero() {
             return (
               <div
                 key={metric.value}
-                className="rounded-xl border border-brass/30 bg-sand/70 px-5 py-4"
+                className="motion-card rounded-xl border border-brass/30 bg-sand/70 px-5 py-4"
               >
                 <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-jade uppercase">
                   <Icon className="size-4 shrink-0 text-brass" aria-hidden="true" />

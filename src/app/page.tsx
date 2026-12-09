@@ -1,5 +1,4 @@
 import { BookingWorkspace } from "@/components/BookingWorkspace";
-import { CarriagesSection } from "@/components/CarriagesSection";
 import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { ItinerarySection } from "@/components/ItinerarySection";
@@ -23,9 +22,7 @@ export default function HomePage() {
 
       <main id="main-content">
         <Hero />
-        <CarriagesSection />
-        <ItinerarySection />
-        <BookingWorkspace />
+        <BookingWorkspace itinerarySlot={<ItinerarySection />} />
         <PolicyFaq />
       </main>
 

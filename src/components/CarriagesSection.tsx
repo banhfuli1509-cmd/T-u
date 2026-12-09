@@ -18,9 +18,13 @@ import {
   SITE_BRAND,
   formatVnd,
 } from "@/data/trainData";
-import type { CarriageId } from "@/types";
+import type { CarriageId, CarriageQuickSelectPayload } from "@/types";
 
-export function CarriagesSection() {
+interface CarriagesSectionProps {
+  onQuickSelect?: (payload: CarriageQuickSelectPayload) => void;
+}
+
+export function CarriagesSection({ onQuickSelect }: CarriagesSectionProps) {
   const [activeId, setActiveId] = useState<CarriageId>("o-cau-den");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -64,6 +68,24 @@ export function CarriagesSection() {
       default:
         break;
     }
+  };
+
+  const handleQuickAction = (target: "pricing" | "booking") => {
+    const tierId = activeCarriage.tier === "vip" ? "vip-all" : "standard-floor-1";
+    onQuickSelect?.({
+      carriageId: activeCarriage.id,
+      tierId,
+      target,
+      selectedAt: Date.now(),
+    });
+    const el = document.getElementById(target);
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
   };
 
   return (
@@ -148,15 +170,16 @@ export function CarriagesSection() {
           })}
         </div>
 
-        {/* Active Carriage Tab Panel */}
+        {/* Active Carriage Tab Panel (Framer-style smooth panel-enter transition) */}
         <div
+          key={activeCarriage.id}
           id={`panel-${activeCarriage.id}`}
           role="tabpanel"
           aria-labelledby={`tab-${activeCarriage.id}`}
           className={
             isVip
-              ? "mt-8 overflow-hidden rounded-xl border-2 border-brass bg-sand/85 shadow-sm"
-              : "mt-8 overflow-hidden rounded-xl border border-brass/35 bg-sand/55 shadow-xs"
+              ? "panel-enter mt-8 overflow-hidden rounded-xl border-2 border-brass bg-sand/85 shadow-sm"
+              : "panel-enter mt-8 overflow-hidden rounded-xl border border-brass/35 bg-sand/55 shadow-xs"
           }
         >
           <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-12 lg:items-center lg:gap-8">
@@ -267,22 +290,24 @@ export function CarriagesSection() {
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href="#pricing"
-                  className="motion-press inline-flex min-h-11 items-center gap-2 rounded-lg bg-lacquer px-4 py-2.5 text-sm font-semibold text-ivory shadow-xs hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                <button
+                  type="button"
+                  onClick={() => handleQuickAction("pricing")}
+                  className="motion-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-lacquer px-4 py-2.5 text-sm font-semibold text-ivory shadow-xs hover:bg-lacquer-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
                 >
                   <span>Ước tính giá vé toa này</span>
                   <ArrowDownRight
                     className="size-4 text-brass"
                     aria-hidden="true"
                   />
-                </a>
-                <a
-                  href="#booking"
-                  className="motion-press inline-flex min-h-11 items-center gap-2 rounded-lg border border-brass/45 bg-ivory px-4 py-2.5 text-sm font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleQuickAction("booking")}
+                  className="motion-press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-brass/45 bg-ivory px-4 py-2.5 text-sm font-semibold text-ink hover:border-lacquer/50 hover:bg-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lacquer"
                 >
                   <span>Đặt giữ chỗ ngay</span>
-                </a>
+                </button>
               </div>
             </div>
           </div>
@@ -350,7 +375,7 @@ export function CarriagesSection() {
             {SEAT_RECOMMENDATIONS.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-brass/30 bg-sand/70 p-5"
+                className="scroll-reveal motion-card flex flex-col justify-between rounded-xl border border-brass/30 bg-sand/70 p-5"
               >
                 <div>
                   <p className="text-xs font-semibold tracking-wide text-jade uppercase">

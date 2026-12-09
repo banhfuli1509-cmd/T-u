@@ -60,6 +60,12 @@ export function Navbar() {
           </nav>
         </div>
       </div>
+
+      {/* Native CSS Scroll-Driven Reading Progress Rail */}
+      <div
+        aria-hidden="true"
+        className="scroll-progress-rail pointer-events-none h-0.5 w-full bg-gradient-to-r from-brass via-lacquer to-jade"
+      />
     </header>
   );
 }

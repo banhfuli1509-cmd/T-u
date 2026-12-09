@@ -36,6 +36,7 @@ import type {
   BookingSummary,
   CalculatorTransferPayload,
   CarriageId,
+  CarriageQuickSelectPayload,
   PassengerCounts,
   TicketTierId,
   TripSlotId,
@@ -43,6 +44,7 @@ import type {
 
 interface BookingFormProps {
   transferPayload?: CalculatorTransferPayload | null;
+  quickSelection?: CarriageQuickSelectPayload | null;
 }
 
 type ValidatedField = "departureDate" | "fullName" | "phone" | "email" | "passengers";
@@ -57,7 +59,10 @@ interface FormErrors {
 
 const STANDARD_TIERS = TICKET_TIERS.filter((tier) => !tier.isVip);
 
-export function BookingForm({ transferPayload }: BookingFormProps) {
+export function BookingForm({
+  transferPayload,
+  quickSelection,
+}: BookingFormProps) {
   const [departureDate, setDepartureDate] = useState<string>("");
   const [tripSlot, setTripSlot] = useState<TripSlotId>("morning");
   const [carriageId, setCarriageId] = useState<CarriageId>("o-cau-den");
@@ -111,12 +116,30 @@ export function BookingForm({ transferPayload }: BookingFormProps) {
       setTierId("vip-all");
     } else {
       setTierId(transferPayload.tierId);
-      setCarriageId((prev) => (prev === "o-cho-dua" ? "o-cau-den" : prev));
+      if (
+        transferPayload.carriageId &&
+        transferPayload.carriageId !== "o-cho-dua"
+      ) {
+        setCarriageId(transferPayload.carriageId);
+      } else {
+        setCarriageId((prev) => (prev === "o-cho-dua" ? "o-cau-den" : prev));
+      }
     }
     setSyncNotice(
       "Đã đồng bộ hạng vé và số lượng hành khách từ công cụ ước tính chi phí.",
     );
   }, [transferPayload]);
+
+  // Sync direct carriage quick-selection from CarriagesSection
+  useEffect(() => {
+    if (!quickSelection || quickSelection.target !== "booking") return;
+    setCarriageId(quickSelection.carriageId);
+    setTierId(quickSelection.tierId);
+    const chosen = CARRIAGES.find((c) => c.id === quickSelection.carriageId);
+    if (chosen) {
+      setSyncNotice(`Đã chọn sẵn ${chosen.name} vào mẫu giữ chỗ bên dưới.`);
+    }
+  }, [quickSelection]);
 
   // Open native <dialog> when a booking is confirmed
   useEffect(() => {

@@ -151,7 +151,7 @@ export function ItinerarySection() {
             {ITINERARY_STEPS.map((step) => (
               <li
                 key={step.stepNumber}
-                className="relative pl-12 sm:pl-16"
+                className="scroll-reveal relative pl-12 sm:pl-16"
               >
                 <span
                   aria-hidden="true"
@@ -160,7 +160,7 @@ export function ItinerarySection() {
                   0{step.stepNumber}
                 </span>
 
-                <div className="rounded-xl border border-brass/35 bg-ivory p-5 sm:p-6">
+                <div className="motion-card rounded-xl border border-brass/35 bg-ivory p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="font-serif text-xl font-bold text-ink">
                       {step.title}
